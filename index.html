@@ -1,0 +1,4560 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교과세특 자동 작성 도구 v26.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f1f5f9;
+  --panel: #ffffff;
+  --panel-sub: #f8fafc;
+  --ink: #17263d;
+  --muted: #52657b;
+  --line: #cbd5e1;
+  --accent: #1764a0;
+  --accent-hover: #124e7d;
+  --accent-soft: #e0effa;
+  --heading: #164e83;
+  --field: #ffffff;
+  --danger: #b91c1c;
+  --warn: #b45309;
+  --warn-bg: #fffbeb;
+  --fs: 16px;
+  --mw: 1120px;
+  --pad: 26px;
+  --gap: 14px;
+  --ta: 150px;
+  --cols: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  --shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Noto Sans KR', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: var(--fs);
+  line-height: 1.6;
+  background: var(--bg);
+  color: var(--ink);
+  margin: 0;
+  padding-bottom: 60px;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  max-width: var(--mw);
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+/* Top Utility Bar */
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-right: 54px;
+}
+
+.projectbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.modeBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85em;
+  font-weight: 600;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--heading);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+.modeBadge:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.modeDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.modeBadge.offline .modeDot {
+  background: var(--muted);
+}
+
+/* Header */
+.appHeader {
+  margin-bottom: 20px;
+}
+h1 {
+  color: var(--heading);
+  font-size: 1.75em;
+  font-weight: 700;
+  margin: 0 0 6px 0;
+  letter-spacing: -0.02em;
+  padding-right: 54px;
+}
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95em;
+}
+
+h2 {
+  font-size: 1.25em;
+  font-weight: 700;
+  color: var(--heading);
+  margin: 0 0 16px 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.secHeaderRow {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.secHeaderRow button {
+  font-size: 0.72em;
+  margin: 0;
+}
+
+h3 {
+  font-size: 1.05em;
+  font-weight: 700;
+  color: var(--heading);
+  margin: 22px 0 10px 0;
+  padding: 6px 12px;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  display: inline-block;
+}
+
+/* Stepper & Progress */
+.stepperWrap {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+
+#progress {
+  font-size: 0.9em;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stepTrack {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.stepBtn {
+  background: var(--panel-sub);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 8px;
+  margin: 0;
+  font-size: 0.85em;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.stepBtn:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.stepBtn.active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 2px 8px rgba(23, 100, 160, 0.25);
+}
+.stepBtn.done {
+  background: var(--accent-soft);
+  color: var(--heading);
+  border-color: var(--accent);
+}
+.stepNum {
+  font-size: 0.75em;
+  opacity: 0.85;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Sections / Cards */
+section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--pad);
+  margin: 18px 0;
+  box-shadow: var(--shadow);
+}
+
+section[hidden], [hidden] {
+  display: none !important;
+}
+
+/* Forms & Inputs */
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+/* Subject Combobox Dropdown */
+.comboWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.comboWrap input {
+  width: 100%;
+  padding-right: 38px;
+}
+.comboToggle {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%) !important;
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  padding: 6px 10px;
+  margin: 0;
+  font-size: 0.85em;
+  border-radius: 6px;
+}
+.comboToggle:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--heading);
+}
+.comboMenu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+  z-index: 50;
+  padding: 4px;
+}
+.comboItem {
+  padding: 8px 12px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 0.93em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--ink);
+}
+.comboItem:hover, .comboItem.selected {
+  background: var(--accent-soft);
+  color: var(--heading);
+  font-weight: 600;
+}
+.comboItem small {
+  font-size: 0.78em;
+  color: var(--muted);
+}
+
+.fieldGroup label, label.inlineField {
+  font-weight: 600;
+  font-size: 0.92em;
+  color: var(--ink);
+  margin: 0;
+}
+
+label.inlineField {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 12px 6px 0;
+}
+
+input, select, textarea, button {
+  font: inherit;
+  border-radius: 9px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+input, select, textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--field);
+  color: var(--ink);
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(23, 100, 160, 0.15);
+}
+
+input[type=number] {
+  width: 100%;
+  min-width: 85px;
+}
+
+textarea {
+  width: 100%;
+  min-height: 82px;
+  resize: vertical;
+  max-width: 100%;
+  line-height: 1.55;
+}
+
+/* Buttons */
+button {
+  background: var(--accent);
+  color: #ffffff;
+  cursor: pointer;
+  border: 1px solid transparent;
+  padding: 10px 16px;
+  font-weight: 600;
+  font-size: 0.93em;
+  margin: 4px 4px 4px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+button:hover:not(:disabled) {
+  background: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+button.secondary {
+  background: var(--panel-sub);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+button.secondary:hover:not(:disabled) {
+  background: var(--line);
+}
+
+button.sm {
+  padding: 6px 12px;
+  font-size: 0.85em;
+}
+
+.deleteCriterion {
+  background: var(--danger);
+  color: #ffffff;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 5px 11px;
+  font-size: 0.82em;
+  border-radius: 7px;
+}
+.deleteCriterion:hover:not(:disabled) {
+  background: #991b1b;
+}
+
+/* Callouts & Notices */
+.noticeBox {
+  background: var(--panel-sub);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin: 12px 0 18px 0;
+  font-size: 0.9em;
+}
+
+.noticeBox p {
+  margin: 6px 0;
+}
+
+.noticeBox.warnBox {
+  background: var(--warn-bg);
+  border-color: #fde68a;
+  border-left-color: var(--warn);
+  color: var(--ink);
+}
+
+.warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+small {
+  color: var(--muted);
+  font-size: 0.86em;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--heading);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#counts {
+  padding: 12px 16px;
+  background: var(--accent-soft);
+  color: var(--heading);
+  border-radius: 10px;
+  font-weight: 700;
+  margin: 14px 0;
+  display: inline-block;
+}
+
+/* Criteria Checklist */
+.toolbarRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0;
+}
+
+#filter {
+  width: 100%;
+  max-width: 420px;
+  margin: 10px 0 6px 0;
+}
+
+#criteria {
+  margin-bottom: 18px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 14px;
+}
+
+#criteria > label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  margin: 6px 0;
+  padding: 10px 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  background: var(--panel-sub);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+#criteria > label:hover {
+  border-color: var(--accent);
+}
+
+#criteria > label:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+#criteria > label > input[type=checkbox] {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin: 3px 0 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.customAddBox {
+  background: var(--panel-sub);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  margin-top: 12px;
+}
+
+/* Items (Activities & Statements) */
+.item {
+  border: 1px solid var(--line);
+  background: var(--panel-sub);
+  padding: 16px 18px;
+  border-radius: 12px;
+  margin: 14px 0;
+}
+
+.itemHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.itemHeader strong {
+  color: var(--heading);
+  font-size: 1.02em;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--gap);
+}
+
+#statements .grid {
+  grid-template-columns: var(--cols);
+  align-items: start;
+  margin-top: 12px;
+}
+
+#statements .grid > div {
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+#statements .grid > div small {
+  display: block;
+  font-weight: 700;
+  color: var(--heading);
+  margin-bottom: 6px;
+}
+
+#statements textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--ta);
+}
+
+.stmtCounter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 0.78em;
+  color: var(--muted);
+  font-weight: 500;
+}
+.stmtCounter.over {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+/* 2026 기재요령 원칙 배지 & 자동 점검 스타일 */
+.guidelinePills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.pillRule {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8em;
+  font-weight: 600;
+  background: var(--panel);
+  border: 1px solid #f59e0b;
+  color: #92400e;
+}
+.lintBox {
+  margin-top: 6px;
+  font-size: 0.78em;
+  line-height: 1.45;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.lintBadge {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.lintBadge.ban {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+.lintBadge.vague {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+.lintBadge.ok {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.checklistDetails {
+  background: var(--panel-sub);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  font-size: 0.88em;
+}
+.checklistDetails summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--heading);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.checklistDetails summary::-webkit-details-marker {
+  display: none;
+}
+.checklistGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 8px;
+  margin: 12px 0 10px 0;
+}
+.checklistGrid label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-size: 0.92em;
+  line-height: 1.45;
+}
+.checklistGrid input[type=checkbox] {
+  margin-top: 2px;
+  accent-color: var(--accent);
+}
+.checklistQuote {
+  margin: 8px 0 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--heading);
+  font-weight: 700;
+  font-size: 0.92em;
+}
+
+/* Results Table */
+.resultsToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  background: var(--panel-sub);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+#summary {
+  font-weight: 700;
+  color: var(--heading);
+  margin: 0;
+}
+
+.tableScrollHint {
+  font-size: 0.82em;
+  color: var(--muted);
+  margin: 0 0 6px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tableTopScroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: 16px;
+  margin-bottom: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-sub);
+}
+
+.tableTopScroll > div {
+  height: 1px;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  overflow-y: visible;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  position: relative;
+}
+
+table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--panel);
+}
+
+th {
+  background: var(--panel-sub);
+  color: var(--heading);
+  font-weight: 700;
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+.rankCol {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+thead .rankCol {
+  z-index: 4 !important;
+  background: var(--panel-sub);
+}
+
+td, th {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+td textarea {
+  min-height: 92px;
+  overflow-y: hidden;
+}
+
+.byteCell {
+  white-space: nowrap;
+  font-size: 0.88em;
+  font-weight: 600;
+  min-width: 125px;
+}
+
+/* Matrix Sub-headers & Level Badges */
+.matrixGroupTh {
+  text-align: center;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--heading);
+}
+
+.matrixSubTh {
+  text-align: center;
+  font-size: 0.78em;
+  padding: 6px 6px;
+  min-width: 58px;
+  max-width: 84px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  background: var(--panel-sub);
+  color: var(--heading);
+  cursor: help;
+}
+
+.matrixCell {
+  text-align: center;
+  vertical-align: middle;
+  padding: 8px 4px;
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.lvlBadge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.78em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.lvl-high {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #93c5fd;
+}
+.lvl-mid {
+  background: #d1fae5;
+  color: #065f46;
+  border: 1px solid #6ee7b7;
+}
+.lvl-low {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+.lvl-empty {
+  color: var(--muted);
+  opacity: 0.35;
+  font-size: 0.85em;
+}
+
+/* Page Navigation */
+.pageNav {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.navCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 130px;
+}
+
+.navCell button {
+  min-width: 130px;
+  margin: 0;
+  padding: 11px 18px;
+}
+
+.navCell small {
+  font-size: 0.8em;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Settings Gear & Modal */
+#settingsGear {
+  position: fixed;
+  top: 16px;
+  right: 18px;
+  z-index: 30;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border-radius: 12px;
+  font-size: 22px;
+  line-height: 1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+}
+
+dialog {
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+dialog[open] {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 100;
+}
+
+#uiDialog {
+  width: min(480px, calc(100% - 28px));
+  padding: 24px;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+#uiDialog::backdrop {
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+#uiDialog h2 {
+  margin-top: 0;
+  padding-right: 40px;
+}
+
+#uiDialog fieldset {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin: 14px 0 18px 0;
+  background: var(--panel-sub);
+}
+
+#uiDialog legend {
+  font-weight: 700;
+  color: var(--heading);
+  padding: 0 8px;
+}
+
+#uiDialog label {
+  display: block;
+  margin: 12px 0;
+  font-weight: 600;
+  font-size: 0.92em;
+}
+
+#uiDialog input:not([type=range]), #uiDialog select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+
+#uiDialog input[type=range] {
+  width: 100%;
+  padding: 0;
+  margin-top: 8px;
+  accent-color: var(--accent);
+}
+
+#uiDialog .actions {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+#uiDialog .close {
+  float: right;
+  margin: 0;
+  padding: 6px 10px;
+}
+
+#aiStatus {
+  font-weight: 600;
+  color: var(--heading);
+  margin: 10px 0;
+  font-size: 0.9em;
+}
+
+#aiProgress {
+  position: fixed;
+  bottom: 16px;
+  right: 18px;
+  z-index: 25;
+  background: var(--panel);
+  color: var(--heading);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.85em;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  margin: 0;
+}
+#aiProgress:empty {
+  display: none;
+}
+
+/* Custom Toast / Confirm Modal (No native alert/confirm) */
+#msgDialog {
+  border-radius: 14px;
+  width: min(400px, calc(100% - 32px));
+  padding: 22px;
+  z-index: 120;
+}
+#msgDialog::backdrop {
+  background: rgba(15, 23, 42, 0.5);
+}
+#msgDialog p {
+  margin: 0 0 18px 0;
+  line-height: 1.6;
+  white-space: pre-line;
+}
+#msgDialog .msgActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Welcome & Clean Start Modal */
+#welcomeDialog {
+  border-radius: 16px;
+  width: min(560px, calc(100% - 28px));
+  padding: 24px 26px;
+  max-height: 90vh;
+  overflow-y: auto;
+  z-index: 115;
+}
+#welcomeDialog::backdrop {
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(2px);
+}
+#welcomeDialog h2 {
+  margin-top: 0;
+  font-size: 1.25em;
+  color: var(--heading);
+}
+.welcomeSteps {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.welcomeSteps li {
+  background: var(--panel-sub);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.92em;
+  line-height: 1.5;
+}
+.welcomeSteps li strong {
+  color: var(--heading);
+  margin-right: 6px;
+}
+.welcomeWarn {
+  background: var(--warn-bg);
+  border: 1px solid #fde68a;
+  border-left: 4px solid var(--warn);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 14px 0 18px 0;
+  font-size: 0.9em;
+  line-height: 1.55;
+}
+.welcomeWarn strong {
+  color: var(--warn);
+  display: block;
+  margin-bottom: 4px;
+}
+.welcomeActions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.welcomeApiBox {
+  background: var(--panel-sub);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 12px 0 14px 0;
+}
+.welcomeApiBox label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.92em;
+  color: var(--heading);
+  margin-bottom: 6px;
+}
+.welcomeApiBox input {
+  width: 100%;
+  margin-bottom: 6px;
+}
+.welcomeApiGuide {
+  margin-top: 8px;
+  padding: 9px 12px;
+  background: var(--panel);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  font-size: 0.84em;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.welcomeApiGuide strong {
+  color: var(--heading);
+  display: block;
+  margin-bottom: 4px;
+}
+.welcomeApiGuide ol {
+  margin: 0;
+  padding-left: 18px;
+}
+.welcomeApiGuide li {
+  margin: 2px 0;
+}
+
+/* STEP 05 Finish Workflow Bar */
+.finishFlowWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+.finishFlowHint {
+  font-size: 0.8em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.finishFlow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.flowArrow {
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9em;
+  user-select: none;
+}
+.flowStepBtn.nextFocus {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(23, 100, 160, 0.2);
+}
+.flowStepBtn.nextFocus:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+.flowStepBtn.done {
+  background: #dcfce7;
+  color: #166534;
+  border-color: #86efac;
+}
+.flowStepBtn.done:hover:not(:disabled) {
+  background: #bbf7d0;
+}
+.aiVerifyStatus {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.88em;
+  font-weight: 600;
+  color: var(--heading);
+}
+.appFooter {
+  max-width: var(--mw);
+  margin: 28px auto 0 auto;
+  padding: 16px 24px 24px 24px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.86em;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px 18px;
+  text-align: center;
+}
+.appFooter span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.appFooter strong {
+  color: var(--heading);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  main { padding: 14px; }
+  section { padding: 18px 16px; }
+  .stepTrack { grid-template-columns: repeat(2, 1fr); }
+  .pageNav { flex-direction: column; align-items: stretch; }
+  .navCell { width: 100%; }
+  .navCell button { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<button type="button" id="settingsGear" title="AI 및 화면 설정 열기" aria-label="AI 및 화면 설정 열기">⚙</button>
+
+<!-- AI & UI Settings Dialog -->
+<dialog id="uiDialog" aria-labelledby="uiDialogTitle">
+  <button type="button" id="uiClose" class="secondary close" aria-label="닫기">✕</button>
+  <h2 id="uiDialogTitle">AI 및 화면 설정</h2>
+
+  <fieldset>
+    <legend>Gemini AI 설정</legend>
+    <label>진술문 생성 방식
+      <select id="aiMode">
+        <option value="ai" selected>Gemini AI (권장)</option>
+        <option value="offline">오프라인 규칙 생성</option>
+      </select>
+    </label>
+    <label>Gemini API 키
+      <input id="aiKey" type="password" autocomplete="off" placeholder="AIza... 형태의 API 키 입력">
+    </label>
+    <div class="toolbarRow" style="margin:8px 0;">
+      <button type="button" id="aiList" class="secondary sm">모델 목록 조회</button>
+      <button type="button" id="aiTest" class="sm">연결 테스트</button>
+      <button type="button" id="aiForget" class="secondary sm">키 지우기</button>
+    </div>
+    <label>조회된 모델 선택
+      <select id="aiPick">
+        <option value="">먼저 모델을 조회하세요</option>
+      </select>
+    </label>
+    <label>사용 모델 ID (직접 입력 가능)
+      <input id="aiModel" list="aiModels" value="gemini-3.5-flash-lite" placeholder="예: gemini-3.5-flash-lite">
+      <datalist id="aiModels">
+        <option value="gemini-3.5-flash-lite"></option>
+        <option value="gemini-2.5-flash"></option>
+        <option value="gemini-2.5-flash-lite"></option>
+        <option value="gemini-3-flash-preview"></option>
+      </datalist>
+    </label>
+    <p id="aiStatus" role="status"></p>
+    <small>API 키는 브라우저 메모리에만 유지되며 서버로 전송되지 않습니다. <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio에서 키 발급</a></small>
+  </fieldset>
+
+  <fieldset>
+    <legend>화면 표시 설정</legend>
+    <label>색상 테마
+      <select id="uiTheme">
+        <option value="white">화이트 (기본)</option>
+        <option value="black">다크 모드</option>
+        <option value="blue">소프트 블루</option>
+        <option value="green">포레스트 그린</option>
+        <option value="purple">라벤더 퍼플</option>
+      </select>
+    </label>
+    <label>글자 크기
+      <select id="uiFont">
+        <option value="14">작게 (14px)</option>
+        <option value="15">약간 작게 (15px)</option>
+        <option value="16" selected>보통 (16px)</option>
+        <option value="17">약간 크게 (17px)</option>
+        <option value="18">크게 (18px)</option>
+      </select>
+    </label>
+    <label>콘텐츠 최대 너비
+      <select id="uiWidth">
+        <option value="960px">좁게 (960px)</option>
+        <option value="1120px" selected>보통 (1120px)</option>
+        <option value="1280px">넓게 (1280px)</option>
+        <option value="100%">전체 폭 (100%)</option>
+      </select>
+    </label>
+    <label>여백 밀도
+      <select id="uiDensity">
+        <option value="compact">좁게</option>
+        <option value="normal" selected>보통</option>
+        <option value="relaxed">넓게</option>
+      </select>
+    </label>
+    <label>진술문 열 개수
+      <select id="uiCols">
+        <option value="auto" selected>자동</option>
+        <option value="1">1열</option>
+        <option value="2">2열</option>
+        <option value="3">3열</option>
+      </select>
+    </label>
+    <label>진술문 입력칸 높이 (<span id="uiHeightLabel">150px</span>)
+      <input id="uiHeight" type="range" min="100" max="280" step="10" value="150">
+    </label>
+  </fieldset>
+
+  <div class="actions">
+    <button type="button" id="uiReset" class="secondary sm">화면 기본값 복원</button>
+    <button type="button" id="uiDone">설정 완료</button>
+  </div>
+</dialog>
+
+<!-- Custom Alert / Confirm Dialog -->
+<dialog id="msgDialog" aria-live="assertive">
+  <p id="msgText"></p>
+  <div class="msgActions">
+    <button type="button" id="msgCancel" class="secondary">취소</button>
+    <button type="button" id="msgOk">확인</button>
+  </div>
+</dialog>
+
+<!-- Welcome & Initial Setup Dialog -->
+<dialog id="welcomeDialog" aria-labelledby="welcomeTitle">
+  <h2 id="welcomeTitle">교과세특 자동 작성 도구 시작 안내</h2>
+  <ul class="welcomeSteps">
+    <li><strong>STEP 01 기초 설정</strong>학교급(중·고·특성화고), 과목, 학생 수, 학생당 성취기준 개수 및 상·중·하 인원 비율을 설정합니다.</li>
+    <li><strong>STEP 02 성취기준 선택</strong>수업에서 다룬 성취기준을 선택하거나 엑셀·직접 입력으로 등록합니다.</li>
+    <li><strong>STEP 03 학습활동 입력</strong>성취기준별 추천 활동을 선택하거나 실제 수업·탐구 활동을 입력합니다.</li>
+    <li><strong>STEP 04 수준별 진술문</strong>설정한 반영 개수에 맞춰 개당 목표 바이트(1500B ÷ 개수)로 상1~하2 진술문을 생성하고 다듬습니다.</li>
+    <li><strong>STEP 05 학생별 기록</strong>설정한 개수만큼 성취기준을 조합하고 1,500바이트에 가깝게 보정하여 완성합니다.</li>
+  </ul>
+
+  <div class="welcomeApiBox">
+    <label for="welcomeApiKey">🔑 Gemini API 키 입력 (선택)</label>
+    <input id="welcomeApiKey" type="password" autocomplete="off" placeholder="Gemini API 키를 입력하세요 (미입력 시 추후 설정 또는 오프라인 모드 이용)">
+    <small>API 키를 입력하면 과목 선택 시 성취기준 자동 교차검증·보완과 AI 진술문 생성이 바로 활성화됩니다.</small>
+    <div class="welcomeApiGuide">
+      <strong>📌 Gemini API 키 1분 무료 발급 방법</strong>
+      <ol>
+        <li><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Google AI Studio API 키 페이지</a>에 접속해 구글 계정으로 로그인합니다.</li>
+        <li>화면의 <b>[API 키 만들기 (Create API key)]</b> 버튼을 클릭합니다.</li>
+        <li>생성된 API 키를 <b>복사</b>하여 위 입력란에 붙여넣고 아래 [확인]을 누르세요.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="welcomeWarn">
+    <strong>⚠ 교과세특 기재 유의사항 (필수 확인)</strong>
+    교과세특은 학생의 학업 역량과 성장 과정을 증명하는 공식 학교생활기록부 자료입니다. 자동 생성된 문장은 초안일 뿐이므로, <b>반드시 교사가 실제 관찰한 학생의 수업 참여, 수행 과정 및 결과물과 비교·대조하여 사실에 맞게 수정한 뒤</b> 나이스(NEIS)에 반영해 주세요.
+  </div>
+
+  <div class="welcomeActions">
+    <small style="margin-right:auto;">확인을 누르면 이전 임시 캐시를 비우고 초기화된 상태로 시작합니다.</small>
+    <button type="button" id="welcomeConfirm">확인</button>
+  </div>
+</dialog>
+
+<main>
+  <div class="topbar">
+    <div class="projectbar">
+      <button type="button" id="projectSave" class="sm">작업 파일 저장 (.json)</button>
+      <button type="button" id="projectOpen" class="secondary sm">작업 파일 불러오기</button>
+      <input id="projectFile" type="file" accept=".json,application/json" hidden>
+    </div>
+    <button type="button" id="modeBadge" class="modeBadge" title="클릭하여 AI 및 화면 설정 열기">
+      <span class="modeDot"></span>
+      <span id="modeBadgeText">Gemini AI 모드 (키 설정 필요)</span>
+    </button>
+  </div>
+
+  <header class="appHeader">
+    <h1>교과세특 자동 작성 도구 v26.0</h1>
+    <p class="subtitle">성취기준 → 학습활동 → 수준별 진술문 → 학생별 기록 (나이스 1,500바이트 기준)</p>
+  </header>
+
+  <div class="stepperWrap">
+    <div id="progress" aria-live="polite"></div>
+    <div class="stepTrack" role="tablist" aria-label="작업 단계">
+      <button type="button" class="stepBtn active" data-step="0"><span class="stepNum">Step 01</span>기초 설정</button>
+      <button type="button" class="stepBtn" data-step="1"><span class="stepNum">Step 02</span>성취기준 선택</button>
+      <button type="button" class="stepBtn" data-step="2"><span class="stepNum">Step 03</span>학습활동 입력</button>
+      <button type="button" class="stepBtn" data-step="3"><span class="stepNum">Step 04</span>수준별 진술문</button>
+      <button type="button" class="stepBtn" data-step="4"><span class="stepNum">Step 05</span>학생별 기록</button>
+    </div>
+  </div>
+
+  <!-- STEP 01 -->
+  <section id="sec0">
+    <h2>01 기초 설정</h2>
+    <div class="formGrid">
+      <div class="fieldGroup">
+        <label for="school">학교급</label>
+        <select id="school">
+          <option value="중학교">중학교</option>
+          <option value="고등학교" selected>고등학교</option>
+          <option value="특성화고·마이스터고">특성화고·마이스터고</option>
+        </select>
+      </div>
+      <div class="fieldGroup" id="clusterGroup" hidden>
+        <label for="cluster">교과군(계열)</label>
+        <select id="cluster">
+          <option value="정보·통신">정보·통신</option>
+          <option value="기계">기계</option>
+          <option value="전기·전자">전기·전자</option>
+          <option value="건설">건설</option>
+          <option value="화학 공업·재료">화학 공업·재료</option>
+        </select>
+      </div>
+      <div class="fieldGroup">
+        <label for="subject">과목</label>
+        <div class="comboWrap" id="subjectComboWrap">
+          <input id="subject" value="정보" autocomplete="off" placeholder="과목 선택 또는 직접 입력">
+          <button type="button" class="comboToggle" id="subjectToggle" aria-label="과목 목록 열기" title="전체 과목 목록 열기">▼</button>
+          <div class="comboMenu" id="subjectMenu" hidden></div>
+        </div>
+      </div>
+      <div class="fieldGroup">
+        <label for="n">학생 수 (1~1000명)</label>
+        <input id="n" type="number" min="1" max="1000" value="20">
+      </div>
+      <div class="fieldGroup">
+        <label for="perStudent">학생당 반영 성취기준 개수</label>
+        <select id="perStudent">
+          <option value="1">1개 (개당 약 1,500B)</option>
+          <option value="2">2개 (개당 약 749B)</option>
+          <option value="3">3개 (개당 약 499B)</option>
+          <option value="4" selected>4개 (개당 약 374B · 기본)</option>
+          <option value="5">5개 (개당 약 299B)</option>
+          <option value="6">6개 (개당 약 249B)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="formGrid">
+      <div class="fieldGroup">
+        <label for="a">상위 비율 (%)</label>
+        <input id="a" type="number" min="0" max="100" value="20">
+      </div>
+      <div class="fieldGroup">
+        <label for="b">중위 비율 (%)</label>
+        <input id="b" type="number" min="0" max="100" value="60">
+      </div>
+      <div class="fieldGroup">
+        <label for="c">하위 비율 (%)</label>
+        <input id="c" type="number" min="0" max="100" value="20">
+      </div>
+    </div>
+
+    <div>
+      <p id="counts"></p>
+    </div>
+
+    <div class="toolbarRow">
+      <button type="button" id="load" class="secondary">브라우저 저장 작업 불러오기</button>
+    </div>
+
+    <nav class="pageNav" aria-label="작업 단계 이동">
+      <div></div>
+      <div class="navCell">
+        <button type="button" id="step1">성취기준 생성 →</button>
+        <small>02 성취기준 선택</small>
+      </div>
+    </nav>
+  </section>
+
+  <!-- STEP 02 -->
+  <section id="sec1" hidden>
+    <h2>02 성취기준 선택</h2>
+    <div class="noticeBox">
+      <p style="margin-top:0;"><strong>2022 개정 교육과정 전 과목 성취기준 내장 안내:</strong> 기초 설정에서 선택 가능한 중학교(13개 과목)·고등학교(36개 과목)·특성화고·마이스터고 전문교과(5개 계열 35개 주요 과목)의 영역별 성취기준이 탑재되어 있습니다. 고시 원문 조회는 <a href="https://ncic.re.kr/inv/org/list.do" target="_blank" rel="noopener noreferrer">국가교육과정정보센터(NCIC) 교육과정 원문 조회</a>에서 확인할 수 있으며, 별도 성취기준 목록은 엑셀(.xlsx) 일괄 등록 또는 하단 직접 추가를 이용할 수 있습니다.</p>
+      <p>
+        <button type="button" id="template" class="sm">엑셀 예시 양식 다운로드 (.xlsx)</button>
+        <button type="button" id="import" class="secondary sm">성취기준 엑셀 업로드 (.xlsx)</button>
+        <button type="button" id="aiVerifyBtn" class="sm" title="Gemini API로 현재 과목의 전체 성취기준을 조회해 누락·요약 항목을 보완합니다">🔍 AI 성취기준 교차검증·보완</button>
+        <input type="file" id="txtfile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        <span id="importStatus" role="status" class="warn"></span>
+        <span id="aiVerifyStatus" role="status" class="aiVerifyStatus"></span>
+      </p>
+      <small>엑셀 양식에는 고등학교 정보 성취기준 예시 5개가 포함됩니다. A열(성취기준 코드)은 고유 코드, B열(성취기준 내용)은 상세 내용을 입력하세요. 첫 행은 유지하고 예시 5행은 실제 성취기준 원문으로 교체하거나 삭제한 뒤 엑셀(.xlsx)로 저장하여 업로드하세요. 업로드하면 현재 과목의 목록을 교체합니다.</small>
+    </div>
+
+    <div class="toolbarRow" style="justify-content:space-between;">
+      <input id="filter" placeholder="성취기준 코드 또는 키워드 검색" style="margin:0;flex:1;min-width:220px;">
+      <span id="selectedCountBadge" style="font-weight:700;color:var(--heading);font-size:0.92em;">선택됨: 0개</span>
+    </div>
+
+    <div id="criteria"></div>
+
+    <div class="customAddBox">
+      <label for="custom" style="display:block;font-weight:600;margin-bottom:6px;">성취기준 직접 추가 (한 줄에 하나씩 입력)</label>
+      <textarea id="custom" placeholder="[성취기준 코드] 성취기준 원문"></textarea>
+      <div class="toolbarRow" style="margin-bottom:0;">
+        <button type="button" id="add" class="sm">성취기준 추가</button>
+        <button type="button" class="secondary sm" id="clear">추가 성취기준 전체 삭제</button>
+      </div>
+    </div>
+
+    <nav class="pageNav" aria-label="작업 단계 이동">
+      <div class="navCell">
+        <button type="button" class="secondary" data-prev="0">← 이전</button>
+        <small>01 기초 설정</small>
+      </div>
+      <div class="navCell">
+        <button type="button" id="step2">학습활동 입력란 생성 →</button>
+        <small>03 학습활동 입력</small>
+      </div>
+    </nav>
+  </section>
+
+  <!-- STEP 03 -->
+  <section id="sec2" hidden>
+    <h2>03 학습활동 입력</h2>
+    <div class="toolbarRow">
+      <button type="button" id="fillActivities" class="secondary sm">기본 학습활동 전체 적용</button>
+      <small>각 성취기준의 기초 3종 · 중간 3종 추천 활동을 선택하거나 실제 수업에 맞게 직접 입력하세요.</small>
+    </div>
+    <div id="activities"></div>
+
+    <nav class="pageNav" aria-label="작업 단계 이동">
+      <div class="navCell">
+        <button type="button" class="secondary" data-prev="1">← 이전</button>
+        <small>02 성취기준 선택</small>
+      </div>
+      <div class="navCell">
+        <button type="button" id="make">수준별 진술문 생성 →</button>
+        <small>04 수준별 진술문</small>
+      </div>
+    </nav>
+  </section>
+
+  <!-- STEP 04 -->
+  <section id="sec3" hidden>
+    <h2 class="secHeaderRow">
+      <span>04 성취기준별 진술문</span>
+      <button type="button" id="regenAll" class="secondary sm">전체 다른 역량 조합 생성</button>
+    </h2>
+    <div class="noticeBox warnBox">
+      <p class="warn" id="stmtBudgetNotice" style="margin:0;">2026 교과세특 기재요령 기반 후보 진술문입니다 (성취기준당 약 125자 · 374바이트 이내 권장). 단순 활동 나열이나 추상적 평가 대신 <strong>관찰 근거 → 구체적 행동 → 성취 특성 → 변화와 성장</strong>이 드러나도록 작성되며, 관찰하지 않은 행동은 반드시 삭제·수정하세요.</p>
+      <div class="guidelinePills">
+        <span class="pillRule">① 관찰 근거 (수업·수행평가)</span>
+        <span class="pillRule">② 구체적 행동 중심</span>
+        <span class="pillRule">③ 교과 개념·기능 적용</span>
+        <span class="pillRule">④ 피드백 반영·과정과 성장</span>
+        <span class="pillRule">✕ 대회·수상·방과후·MOOC·소논문·창체 중복 금지</span>
+      </div>
+    </div>
+    <div id="statements"></div>
+
+    <nav class="pageNav" aria-label="작업 단계 이동">
+      <div class="navCell">
+        <button type="button" class="secondary" data-prev="2">← 이전</button>
+        <small>03 학습활동 입력</small>
+      </div>
+      <div class="navCell">
+        <button type="button" id="combine">학생별 세특 조합 →</button>
+        <small>05 학생별 기록</small>
+      </div>
+    </nav>
+  </section>
+
+  <!-- STEP 05 -->
+  <section id="sec4" hidden>
+    <h2>05 학생별 교과세특</h2>
+    <details class="checklistDetails">
+      <summary>
+        <span>📋 2026 교과세특 작성 전 7대 최종 점검표 및 미참여 학생 기재 안내 (클릭하여 열기/닫기)</span>
+        <span style="font-size:0.85em;color:var(--muted);">규정·근거·성장 확인</span>
+      </summary>
+      <div class="checklistGrid">
+        <label><input type="checkbox"> 1. 수업이나 평가에서 직접 관찰한 내용인가?</label>
+        <label><input type="checkbox"> 2. 학생의 구체적인 행동이 나타나는가?</label>
+        <label><input type="checkbox"> 3. 교과 성취기준과 관련된 내용인가?</label>
+        <label><input type="checkbox"> 4. 활동을 단순히 나열하고 있지는 않은가?</label>
+        <label><input type="checkbox"> 5. 학생의 변화와 성장 과정이 드러나는가?</label>
+        <label><input type="checkbox"> 6. 추상적이거나 과장된 표현을 사용하지 않았는가?</label>
+        <label><input type="checkbox"> 7. 기재 제한 내용(대회·수상·방과후·MOOC·소논문·창체 중복)이 없는가?</label>
+      </div>
+      <p class="checklistQuote">핵심 점검 기준: "이 기록은 규정에 맞고, 수업에 근거하며, 학생의 성장이 읽히는가?"</p>
+      <p style="margin:8px 0 0 0;font-size:0.85em;color:var(--muted);">
+        ※ 모든 학생 입력이 원칙이며, 부득이한 수업 미참여 학생은 사유별 표준 문구(<code>순회교육으로 특이사항 없음.</code> / <code>장기결석으로 특이사항 없음.</code> / <code>위탁학생으로 특이사항 없음.</code>) 또는 학업성적관리위원회 심의 후 <code>특이사항 없음.</code>을 입력합니다.
+      </p>
+    </details>
+
+    <div class="resultsToolbar">
+      <div>
+        <label class="inlineField" style="margin:0;">바이트 제한
+          <input id="limit" type="number" value="1500" readonly style="width:95px;padding:6px 10px;">
+        </label>
+        <p id="summary" style="margin-top:6px;"></p>
+      </div>
+      <div class="finishFlowWrap">
+        <span class="finishFlowHint" id="finishFlowHint">권장 마무리 순서: ① 표현 재변형 → ② AI 문장 다듬기 → ③ 맞춤법 검사 → ④ 엑셀 다운로드</span>
+        <div class="finishFlow">
+          <button type="button" id="reDiversify" class="secondary sm flowStepBtn nextFocus" title="1단계: 중복되는 문장 표현과 서술어를 즉시 변형합니다">① 표현 재변형</button>
+          <span class="flowArrow" aria-hidden="true">→</span>
+          <button type="button" id="refineAI" class="secondary sm flowStepBtn" title="2단계: Gemini AI를 이용해 학생별 중복 문맥을 자연스럽게 다듬습니다">② AI 문장 다듬기</button>
+          <span class="flowArrow" aria-hidden="true">→</span>
+          <button type="button" id="spellCheck" class="secondary sm flowStepBtn" title="3단계: 전체 학생 세특의 한글 맞춤법·띄어쓰기·문장부호를 일괄 검사하고 교정합니다">③ 맞춤법 검사</button>
+          <span class="flowArrow" aria-hidden="true">→</span>
+          <button type="button" id="xlsxExport" class="sm flowStepBtn">④ 엑셀 다운로드 (.xlsx)</button>
+          <button type="button" id="save" class="secondary sm">브라우저에 저장</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tableScrollHint" class="tableScrollHint" hidden>
+      <span>↔ 성취기준 열이 많습니다. 상단·하단 가로 스크롤바를 움직여 오른쪽의 <strong>교과세특</strong>과 <strong>글자 / 바이트</strong>를 확인하세요.</span>
+    </div>
+    <div id="tableTopScroll" class="tableTopScroll" hidden aria-label="표 상단 가로 스크롤">
+      <div id="tableTopScrollInner"></div>
+    </div>
+
+    <div class="tableWrap" id="tableWrap">
+      <table>
+        <thead id="resultsHead"></thead>
+        <tbody id="results"></tbody>
+      </table>
+    </div>
+
+    <nav class="pageNav" aria-label="작업 단계 이동">
+      <div class="navCell">
+        <button type="button" class="secondary" data-prev="3">← 이전</button>
+        <small>04 수준별 진술문</small>
+      </div>
+      <div></div>
+    </nav>
+  </section>
+
+  <p id="aiProgress" role="status" aria-live="polite"></p>
+</main>
+
+<footer class="appFooter" aria-label="제작자 정보">
+  <span><strong>버전</strong> autosp_v1_20261216_1017</span>
+  <span>·</span>
+  <span><strong>만듦이</strong> useoaeT</span>
+  <span>·</span>
+  <span><strong>소속</strong> 순천공업고등학교</span>
+</footer>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const levels = ['상1', '상2', '중1', '중2', '하1', '하2'];
+  const fields = ['school', 'cluster', 'subject', 'n', 'perStudent', 'a', 'b', 'c', 'limit'];
+  let items = [];
+  let rows = [];
+  let activeCriteria = [];
+  let stage = 0;
+  let aiBusy = false;
+  let verifyBusy = false;
+  let finishStepState = { diversified: false, refined: false, spellChecked: false };
+  const verifiedKeys = new Set();
+
+  function updateFinishFlowUI() {
+    const b1 = $('reDiversify');
+    const b2 = $('refineAI');
+    const b3 = $('spellCheck');
+    const b4 = $('xlsxExport');
+    const hint = $('finishFlowHint');
+    if (!b1 || !b2 || !b3 || !b4) return;
+
+    [b1, b2, b3, b4].forEach(btn => btn.classList.remove('nextFocus', 'done'));
+
+    b1.textContent = finishStepState.diversified ? '✓ ① 표현 재변형 완료' : '① 표현 재변형';
+    b2.textContent = finishStepState.refined ? '✓ ② AI 문장 다듬기 완료' : '② AI 문장 다듬기';
+    b3.textContent = finishStepState.spellChecked ? '✓ ③ 맞춤법 검사 완료' : '③ 맞춤법 검사';
+    b4.textContent = '④ 엑셀 다운로드 (.xlsx)';
+
+    if (!finishStepState.diversified) {
+      b1.classList.add('nextFocus');
+      if (hint) hint.textContent = '권장 마무리 순서: 먼저 [① 표현 재변형]으로 중복 서술어를 분산하세요.';
+    } else if (!finishStepState.refined) {
+      b1.classList.add('done');
+      b2.classList.add('nextFocus');
+      if (hint) hint.textContent = '다음 단계: [② AI 문장 다듬기]로 학생별 문맥을 자연스럽게 윤문하세요.';
+    } else if (!finishStepState.spellChecked) {
+      b1.classList.add('done');
+      b2.classList.add('done');
+      b3.classList.add('nextFocus');
+      if (hint) hint.textContent = '다음 단계: [③ 맞춤법 검사]로 전체 기록의 오탈자·띄어쓰기·문장부호를 최종 점검하세요.';
+    } else {
+      b1.classList.add('done');
+      b2.classList.add('done');
+      b3.classList.add('done');
+      b4.classList.add('nextFocus');
+      if (hint) hint.textContent = '모든 점검 완료! 내용을 확인한 뒤 [④ 엑셀 다운로드 (.xlsx)]를 눌러 저장하세요.';
+    }
+  }
+
+  function node(tag, text = '', parent = null) {
+    const el = document.createElement(tag);
+    if (text !== '' && text !== null && text !== undefined) {
+      el.textContent = String(text);
+    }
+    if (parent) parent.append(el);
+    return el;
+  }
+
+  function openModal(dlg) {
+    if (!dlg) return;
+    try {
+      if (!dlg.open) dlg.showModal();
+    } catch (e) {
+      dlg.setAttribute('open', '');
+    }
+  }
+
+  function closeModal(dlg) {
+    if (!dlg) return;
+    try {
+      if (dlg.open) dlg.close();
+    } catch (e) {
+      dlg.removeAttribute('open');
+    }
+  }
+
+  function showAlert(msg) {
+    return new Promise(resolve => {
+      const dlg = $('msgDialog');
+      $('msgText').textContent = msg;
+      $('msgCancel').hidden = true;
+      $('msgOk').textContent = '확인';
+      const cleanup = () => {
+        $('msgOk').onclick = null;
+        closeModal(dlg);
+        resolve();
+      };
+      $('msgOk').onclick = cleanup;
+      openModal(dlg);
+    });
+  }
+
+  function showConfirm(msg) {
+    return new Promise(resolve => {
+      const dlg = $('msgDialog');
+      $('msgText').textContent = msg;
+      $('msgCancel').hidden = false;
+      $('msgOk').textContent = '확인';
+      $('msgCancel').textContent = '취소';
+      const cleanup = val => {
+        $('msgOk').onclick = null;
+        $('msgCancel').onclick = null;
+        closeModal(dlg);
+        resolve(val);
+      };
+      $('msgOk').onclick = () => cleanup(true);
+      $('msgCancel').onclick = () => cleanup(false);
+      openModal(dlg);
+    });
+  }
+
+  /* Curriculum Standards Database & Subject Helpers */
+  const standardsDB = {
+    '중학교': {
+      '국어': [{ area: '듣기·말하기/읽기/쓰기', list: ['[9국01-01] 화자의 의도와 관점을 추론하며 듣는다.', '[9국02-01] 읽기는 읽기를 통해 의미를 구성하고 소통하는 사회·문화적 과정임을 이해하고 글을 읽는다.', '[9국03-01] 대상의 특성에 맞는 설명 방법을 사용하여 글을 쓴다.', '[9국04-01] 음운 체계를 이해하고 발음의 원리를 탐구한다.', '[9국05-01] 문학 작품의 갈래별 특징을 이해하고 작품을 감상한다.'] }],
+      '수학': [{ area: '수와 연산/변화와 관계/도형과 측정/자료와 가능성', list: ['[9수01-01] 소인수분해의 뜻을 알고, 자연수를 소인수분해할 수 있다.', '[9수02-01] 다양한 상황을 문자를 사용한 식으로 나타낼 수 있다.', '[9수03-01] 점, 선, 면, 각을 이해하고, 점, 직선, 평면의 위치 관계를 설명할 수 있다.', '[9수04-01] 자료를 줄기와 잎 그림, 도수분포표, 히스토그램, 도수분포다각형으로 나타내고 해석할 수 있다.'] }],
+      '영어': [{ area: '이해/표현', list: ['[9영01-01] 친숙한 주제에 관한 말이나 대화를 듣고 세부 정보를 파악한다.', '[9영01-04] 친숙한 주제에 관한 글을 읽고 중심 내용을 파악한다.', '[9영02-01] 일상생활이나 친숙한 주제에 관해 자신의 생각이나 느낌을 말한다.', '[9영02-04] 일상생활이나 친숙한 주제에 관해 문장을 연결하여 글을 쓴다.'] }],
+      '과학': [{ area: '운동과 에너지/물질/생명/지구와 우주', list: ['[9과01-01] 힘의 작용에 따른 물체의 모양과 운동 상태 변화를 설명할 수 있다.', '[9과02-01] 물질의 세 가지 상태의 특징을 입자 모형으로 설명할 수 있다.', '[9과03-01] 세포가 생물의 기본 단위임을 이해하고, 생물의 다양성을 설명할 수 있다.', '[9과04-01] 지구계를 구성하는 요소들의 상호 작용을 설명할 수 있다.'] }],
+      '사회': [{ area: '지리/일반사회', list: ['[9사(지리)01-01] 지도와 지리 정보 기술을 활용하여 지역의 위치와 공간적 특성을 파악한다.', '[9사(일사)01-01] 사회화의 의미를 이해하고 다양한 사회 집단의 특징을 비교한다.', '[9사(일사)05-01] 민주주의의 이념과 기본 원리를 이해하고 정치 참여의 중요성을 탐구한다.'] }],
+      '역사': [{ area: '세계사/한국사', list: ['[9역01-01] 역사 학습의 목적을 이해하고 사료를 통해 과거를 탐구하는 방법을 익힌다.', '[9역05-01] 선사 문화의 전개와 고조선의 성립 및 발전 과정을 파악한다.'] }],
+      '도덕': [{ area: '자신/타인/사회·공동체/자연과의 관계', list: ['[9도01-01] 도덕적 성찰의 의미를 이해하고 자신의 삶을 되돌아본다.', '[9도02-01] 공감과 배려의 자세로 타인과 원만하게 소통한다.'] }],
+      '기술·가정': [{ area: '인간 발달/생활환경/기술적 문제 해결/지속가능한 기술', list: ['[9기가01-01] 청소년기의 발달 특성을 이해하고 주도적인 삶의 태도를 기른다.', '[9기가03-01] 기술적 문제 해결 과정을 이해하고 창의적으로 문제를 해결한다.'] }],
+      '정보': [{ area: '컴퓨팅 시스템/데이터/알고리즘과 프로그래밍/인공지능/디지털 문화', list: ['[9정01-01] 컴퓨팅 시스템의 구성 요소와 동작 원리를 이해한다.', '[9정02-01] 디지털 데이터의 표현 방식을 이해하고 자료를 구조화한다.', '[9정03-01] 문제 해결 절차를 알고리즘으로 설계하고 프로그래밍으로 구현한다.', '[9정04-01] 인공지능의 개념과 원리를 이해하고 문제 해결에 활용한다.', '[9정05-01] 디지털 사회의 윤리와 정보 보호의 중요성을 실천한다.'] }],
+      '체육': [{ area: '운동/스포츠/표현', list: ['[9체01-01] 건강과 체력의 관계를 이해하고 자신에게 맞는 체력 증진 운동을 실천한다.', '[9체02-01] 스포츠 경기의 기본 기능과 전술을 익히고 페어플레이를 실천한다.'] }],
+      '음악': [{ area: '연주/감상/창작', list: ['[9음01-01] 악곡의 특징을 살려 바른 자세와 주법으로 연주한다.', '[9음02-01] 다양한 시대와 문화권의 음악을 감상하고 특징을 구별한다.'] }],
+      '미술': [{ area: '미적 체험/표현/감상', list: ['[9미01-01] 시각 문화를 탐색하여 생활 속 미적 가치를 발견한다.', '[9미02-01] 다양한 표현 매체와 기법을 실험하여 주제를 시각화한다.'] }],
+      '한문': [{ area: '한자와 어휘/문장', list: ['[9한01-01] 한자의 모양·음·뜻과 필순을 익혀 정확하게 쓴다.', '[9한02-01] 한문 문장의 구조를 이해하고 바르게 풀이한다.'] }]
+    },
+    '고등학교': {
+      '정보': [
+        { area: '컴퓨팅 시스템', list: ['[12정01-01] 유무선 네트워크의 특성을 이해하고, 시스템 간 공유·협력·소통을 위한 네트워크를 구성한다.', '[12정01-02] 사물인터넷(IoT) 시스템의 동작 원리를 이해하고, 실생활 문제를 해결하는 피지컬 컴퓨팅 시스템을 설계·구현한다.', '[12정01-03] 컴퓨팅 시스템의 자원 관리와 운영체제의 역할을 이해하고 효율적인 시스템 활용 방안을 탐색한다.'] },
+        { area: '데이터', list: ['[12정02-01] 디지털 데이터 압축의 개념과 필요성을 이해하고, 다양한 압축 방식의 효율성을 분석·평가한다.', '[12정02-02] 정보 보호를 위한 암호화의 원리를 이해하고, 다양한 암호화 알고리즘을 비교·적용한다.', '[12정02-03] 빅데이터의 특성과 처리 과정을 이해하고, 수집한 데이터를 분석하여 의미 있는 정보를 도출한다.', '[12정02-04] 데이터 시각화의 원리를 이해하고, 분석 목적에 적합한 시각화 방법을 선택하여 결과를 해석한다.'] },
+        { area: '알고리즘과 프로그래밍', list: ['[12정03-01] 복잡한 문제를 해결 가능한 작은 문제로 분해하고, 핵심 요소를 추출하여 모델링한다.', '[12정03-02] 탐색 알고리즘의 원리를 이해하고, 문제 상황에 적합한 탐색 방법을 비교·적용한다.', '[12정03-03] 정렬 알고리즘의 원리를 이해하고, 데이터의 특성에 따른 정렬 효율을 분석한다.', '[12정03-04] 변수와 자료형의 특성을 이해하고, 문제 해결에 적합한 데이터 구조를 선택하여 활용한다.', '[12정03-05] 표준 입출력과 파일 입출력을 활용하여 외부 데이터를 처리하는 프로그램을 작성한다.', '[12정03-06] 다차원 데이터 구조를 활용하여 복잡한 자료를 효율적으로 저장하고 처리한다.', '[12정03-07] 조건문과 반복문을 중첩 활용하여 다양한 제어 흐름을 구현한다.', '[12정03-08] 함수와 모듈을 설계하여 코드의 재사용성과 가독성을 높이는 프로그램을 작성한다.', '[12정03-09] 클래스와 객체를 활용하여 실세계의 대상을 추상화하고 객체지향 프로그램을 구현한다.', '[12정03-10] 디버깅과 테스트 과정을 통해 프로그램의 오류를 수정하고 성능을 개선한다.'] },
+        { area: '인공지능', list: ['[12정04-01] 지능 에이전트의 개념과 탐색·추론 원리를 이해하고 문제 해결에 적용한다.', '[12정04-02] 기계학습의 개념을 이해하고, 지도학습과 비지도학습의 원리를 비교·분석한다.', '[12정04-03] 데이터를 수집·전처리하여 기계학습 모델을 학습시키고, 성능을 평가·개선한다.'] },
+        { area: '디지털 문화', list: ['[12정05-01] 디지털 기술의 발전이 사회와 직업 세계에 미치는 영향을 분석하고 진로를 탐색한다.', '[12정05-02] 보호할 정보와 공유할 정보를 구분하고, 저작권(CCL)과 개인정보 보호를 실천한다.', '[12정05-03] 디지털 사회의 윤리적 쟁점을 비판적으로 검토하고 책임 있는 디지털 시민 의식을 실천한다.'] }
+      ],
+      '공통국어1': [{ area: '듣기·말하기/읽기/쓰기/문법/문학', list: ['[10공국1-01-01] 의사소통의 목적과 맥락을 고려하여 대화하고 협력적으로 소통한다.', '[10공국1-02-01] 글의 구조와 전개 방식을 분석하며 비판적으로 읽는다.', '[10공국1-03-01] 쓰기 맥락을 고려하여 타당한 근거를 갖춘 설득하는 글을 쓴다.', '[10공국1-04-01] 음운 변동과 한글 맞춤법의 원리를 이해하고 국어생활에 적용한다.', '[10공국1-05-01] 문학 작품의 구성 요소와 유기적 관계를 중심으로 작품을 감상한다.'] }],
+      '공통국어2': [{ area: '듣기·말하기/읽기/쓰기/문법/문학', list: ['[10공국2-01-01] 쟁점에 대한 논거를 마련하여 타당하게 토론한다.', '[10공국2-02-01] 다양한 매체 자료의 신뢰성과 타당성을 평가하며 읽는다.', '[10공국2-03-01] 복합양식 매체를 활용하여 목적에 맞는 정보를 효과적으로 표현한다.', '[10공국2-04-01] 문법 요소의 특성과 담화 맥락을 이해하여 정확하게 표현한다.', '[10공국2-05-01] 한국 문학의 흐름 속에서 작품의 사회·문화적 가치를 성찰한다.'] }],
+      '공통수학1': [{ area: '다항식/방정식과 부등식/경우의 수/행렬', list: ['[10공수1-01-01] 다항식의 사칙연산의 원리를 설명하고, 그 계산을 할 수 있다.', '[10공수1-02-01] 복소수의 뜻과 성질을 이해하고, 사칙연산을 수행할 수 있다.', '[10공수1-03-01] 합의 법칙과 곱의 법칙을 이해하고, 적절한 전략을 사용하여 경우의 수와 관련된 문제를 해결할 수 있다.', '[10공수1-04-01] 행렬의 뜻을 알고, 실생활 상황을 행렬로 표현할 수 있다.'] }],
+      '공통수학2': [{ area: '도형의 방정식/집합과 명제/함수와 그래프', list: ['[10공수2-01-01] 두 점 사이의 거리를 구할 수 있다.', '[10공수2-02-01] 집합의 개념을 이해하고, 집합을 표현할 수 있다.', '[10공수2-03-01] 함수의 개념을 이해하고, 그 그래프를 이해한다.'] }],
+      '대수': [{ area: '지수함수와 로그함수/삼각함수/수열', list: ['[12대수01-01] 거듭제곱과 거듭제곱근의 뜻을 알고, 그 성질을 이해한다.', '[12대수02-01] 일반각과 호도법의 뜻을 안다.', '[12대수03-01] 수열의 뜻을 알고, 등차수열과 등비수열의 일반항을 구할 수 있다.'] }],
+      '미적분Ⅰ': [{ area: '함수의 극한과 연속/미분/적분', list: ['[12미적Ⅰ01-01] 함수의 극한의 뜻을 안다.', '[12미적Ⅰ02-01] 미분계수의 뜻을 알고, 그 값을 구할 수 있다.', '[12미적Ⅰ03-01] 부정적분과 정적분의 뜻을 알고, 다항함수의 정적분을 구할 수 있다.'] }],
+      '확률과 통계': [
+        { area: '경우의 수', list: ['[12확통01-01] 원순열, 중복순열, 같은 것이 있는 순열을 이해하고, 그 순열의 수를 구할 수 있다.', '[12확통01-02] 중복조합을 이해하고, 중복조합의 수를 구할 수 있다.', '[12확통01-03] 이항정리를 이해하고, 이를 이용하여 문제를 해결할 수 있다.'] },
+        { area: '확률', list: ['[12확통02-01] 통계적 확률과 수학적 확률의 의미를 이해하고, 확률의 기본 성질을 설명할 수 있다.', '[12확통02-02] 확률의 덧셈정리를 이해하고, 여사건의 확률을 구할 수 있다.', '[12확통02-03] 조건부확률의 의미를 이해하고, 사건의 독립과 종속을 판단할 수 있다.', '[12확통02-04] 확률의 곱셈정리와 독립시행의 확률을 이해하고 활용할 수 있다.'] },
+        { area: '통계', list: ['[12확통03-01] 확률변수와 확률분포의 뜻을 알고, 이산확률변수의 기댓값과 표준편차를 구할 수 있다.', '[12확통03-02] 이항분포의 뜻을 알고, 평균과 표준편차를 구할 수 있다.', '[12확통03-03] 정규분포와 표준정규분포의 뜻을 알고, 그 성질을 이해한다.', '[12확통03-04] 표본평균의 분포를 이해하고, 모평균을 추정하여 그 결과를 해석할 수 있다.'] }
+      ],
+      '공통영어1': [{ area: '이해/표현', list: ['[10공영1-01-01] 말이나 대화의 세부 정보를 파악한다.', '[10공영1-01-02] 글의 주제 및 요지를 파악한다.', '[10공영1-02-01] 사실적 정보를 중심으로 말하거나 발표한다.', '[10공영1-02-04] 자신의 의견이나 감정을 적절한 형식의 글로 쓴다.'] }],
+      '공통영어2': [{ area: '이해/표현', list: ['[10공영2-01-01] 말이나 대화의 맥락을 바탕으로 화자의 의도를 추론한다.', '[10공영2-01-02] 글의 논리적 관계를 파악하며 비판적으로 읽는다.', '[10공영2-02-01] 다양한 주제에 대해 근거를 들어 자신의 의견을 말한다.', '[10공영2-02-04] 자료를 종합하여 체계적인 글을 작성한다.'] }],
+      '통합사회1': [{ area: '통합적 관점/행복/자연환경/생활공간/인권', list: ['[10통사1-01-01] 인간, 사회, 환경의 탐구에 시간적, 공간적, 사회적, 윤리적 관점이 필요함을 이해한다.', '[10통사1-03-01] 자연환경이 인간의 생활에 미치는 영향을 사례를 통해 분석한다.', '[10통사1-05-01] 인권의 의미와 변화 양상을 이해하고 인권 보장을 위한 노력을 탐구한다.'] }],
+      '통합사회2': [{ area: '정의/시장경제/세계화/지속가능한 삶', list: ['[10통사2-01-01] 정의의 의미와 실질적 기준을 이해하고 사회 불평등 문제를 탐구한다.', '[10통사2-02-01] 자본주의의 전개 과정과 합리적 선택의 한계를 분석한다.', '[10통사2-04-01] 세계화의 양상과 문제를 파악하고 지속가능한 발전 방안을 모색한다.'] }],
+      '통합과학1': [{ area: '과학의 기초/물질과 규칙성/시스템과 상호작용', list: ['[10통과1-01-01] 자연 현상을 탐구하기 위해 시간과 공간의 기본량과 측정 표준을 활용한다.', '[10통과1-02-01] 빅뱅 우주론과 원소의 생성 과정을 스펙트럼 증거로 설명한다.', '[10통과1-03-01] 중력과 역학적 시스템의 상호작용을 일상생활 사례로 설명한다.'] }],
+      '통합과학2': [{ area: '변화와 다양성/환경과 에너지/과학과 미래 사회', list: ['[10통과2-01-01] 지질 시대의 환경 변화와 생물 대멸종 및 진화의 관계를 설명한다.', '[10통과2-02-01] 생태계 평형과 지구 환경 변화가 인류에 미치는 영향을 분석한다.', '[10통과2-03-01] 과학기술의 발전이 미래 사회에 미치는 영향을 비판적으로 탐구한다.'] }],
+      '한국사1': [
+        { area: '근대 이전 한국사의 이해', list: ['[10한사1-01-01] 역사 학습의 목적을 이해하고, 사료 비판과 다양한 해석을 통해 과거를 탐구하는 방법을 익힌다.', '[10한사1-02-01] 고대 국가의 형성과 통치 체제 정비, 불교와 유학의 수용이 사회와 문화에 미친 영향을 파악한다.', '[10한사1-02-02] 고려의 통치 체제와 지배 세력의 변화, 대외 관계의 전개 양상을 탐구한다.', '[10한사1-02-03] 조선의 건국과 유교적 통치 질서의 확립, 양 난 이후 정치·경제·사회 변화를 분석한다.'] },
+        { area: '근대 국민 국가 수립 운동', list: ['[10한사1-03-01] 흥선 대원군의 정책과 개항 이후 근대적 개혁의 추진 과정을 파악한다.', '[10한사1-03-02] 동학 농민 운동과 갑오개혁, 독립협회와 대한 제국의 개혁 노력을 비교·분석한다.', '[10한사1-03-03] 국권 피탈 과정과 항일 의병 운동, 애국 계몽 운동의 전개 양상을 탐구한다.'] }
+      ],
+      '한국사2': [
+        { area: '일제 식민 통치와 민족 운동', list: ['[10한사2-01-01] 일제의 식민 통치 방식 변화와 경제 수탈이 한국 사회에 미친 영향을 분석한다.', '[10한사2-01-02] 3·1 운동과 대한민국 임시 정부의 수립 및 다양한 민족 운동의 전개를 탐구한다.'] },
+        { area: '대한민국의 발전', list: ['[10한사2-02-01] 광복과 대한민국 정부 수립, 6·25 전쟁의 전개와 영향을 파악한다.', '[10한사2-02-02] 산업화와 민주화의 전개 과정을 이해하고 현대 사회의 과제를 성찰한다.'] }
+      ],
+      '물리학': [{ area: '힘과 에너지/전기와 자기/빛과 물질', list: ['[12물리01-01] 뉴턴 운동 법칙을 적용하여 물체의 운동을 정량적으로 분석한다.', '[12물리02-01] 전기장과 자기장의 성질을 이해하고 전자기 유도 현상을 설명한다.'] }],
+      '화학': [{ area: '물질의 구조/화학 결합/화학 반응', list: ['[12화학01-01] 원자의 전자 배치와 주기적 성질을 설명한다.', '[12화학03-01] 화학 반응에서의 양적 관계와 에너지 출입을 분석한다.'] }],
+      '생명과학': [{ area: '세포와 물질대사/항상성과 몸의 조절/유전과 진화', list: ['[12생과01-01] 세포의 구조와 기능을 이해하고 물질대사 과정을 설명한다.', '[12생과03-01] 유전자의 발현과 유전 형질의 전달 원리를 분석한다.'] }],
+      '지구과학': [{ area: '고체 지구/대기와 해양/우주', list: ['[12지과01-01] 판 구조론을 바탕으로 지각 변동과 마그마 생성 과정을 설명한다.', '[12지과02-01] 대기와 해양의 상호작용이 기후 변화에 미치는 영향을 분석한다.'] }]
+    },
+    '특성화고·마이스터고': {
+      '정보·통신': {
+        '프로그래밍': [{ area: '프로그래밍 기초 및 응용', list: ['[12프로01-01] 문제 해결을 위한 알고리즘을 설계하고 순서도와 의사코드로 표현할 수 있다.', '[12프로01-02] 변수, 연산자, 제어문을 활용하여 기본 프로그램을 작성할 수 있다.', '[12프로02-01] 배열과 문자열을 활용하여 다량의 데이터를 처리할 수 있다.', '[12프로02-02] 함수와 모듈을 설계하여 구조화된 프로그램을 구현할 수 있다.', '[12프로03-01] 디버깅 도구를 활용하여 프로그램의 논리적 오류를 진단하고 수정할 수 있다.'] }],
+        '네트워크 프로그래밍': [{ area: '네트워크 기초 및 소켓 통신', list: ['[12네프01-01] OSI 7계층과 TCP/IP 프로토콜의 동작 원리를 설명할 수 있다.', '[12네프02-01] 소켓 프로그래밍을 활용하여 클라이언트-서버 통신 프로그램을 구현할 수 있다.', '[12네프03-01] 네트워크 패킷을 분석하여 통신 장애 원인을 진단하고 해결할 수 있다.'] }],
+        '데이터베이스 프로그래밍': [{ area: '데이터 모델링 및 SQL', list: ['[12데프01-01] 업무 요구사항을 분석하여 ERD로 데이터 모델을 설계할 수 있다.', '[12데프02-01] SQL을 활용하여 데이터베이스 테이블을 생성·조회·수정·삭제할 수 있다.', '[12데프03-01] 정규화와 인덱스를 적용하여 데이터베이스 성능을 최적화할 수 있다.'] }]
+      },
+      '기계': {
+        '기계 제도': [{ area: '제도 통칙 및 CAD', list: ['[12기제01-01] KS 기계 제도 규격에 따라 도면의 선, 문자, 척도를 올바르게 적용할 수 있다.', '[12기제02-01] 정투상법과 단면도를 활용하여 기계 부품의 형상을 정확하게 표현할 수 있다.', '[12기제03-01] CAD 소프트웨어를 활용하여 2D/3D 기계 부품 도면을 작성하고 치수 공차를 기입할 수 있다.'] }],
+        '선반 가공': [{ area: '선반 작업 및 측정', list: ['[12선반01-01] 도면을 해독하여 가공 순서와 절삭 조건을 설정할 수 있다.', '[12선반02-01] 안전 수칙을 준수하며 외경·내경·나사 절삭 작업을 수행할 수 있다.', '[12선반03-01] 정밀 측정기를 활용하여 가공물의 치수와 표면 거칠기를 검사할 수 있다.'] }]
+      },
+      '전기·전자': {
+        '전기 회로': [{ area: '직류·교류 회로 해석', list: ['[12전회01-01] 옴의 법칙과 키르히호프의 법칙을 적용하여 직류 회로를 해석할 수 있다.', '[12전회02-01] 교류 회로의 임피던스와 위상 관계를 분석하고 전력을 계산할 수 있다.', '[12전회03-01] 계측기를 사용하여 회로의 전압·전류·저항을 측정하고 이상 유무를 점검할 수 있다.'] }],
+        '전자 회로': [{ area: '반도체 소자 및 증폭·디지털 회로', list: ['[12전전01-01] 다이오드와 트랜지스터의 동작 특성을 이해하고 정류·증폭 회로를 구성할 수 있다.', '[12전전02-01] 연산 증폭기(OP-Amp)를 활용한 응용 회로를 설계하고 파형을 측정할 수 있다.', '[12전전03-01] 논리 게이트와 플립플롭을 활용하여 기본 디지털 회로를 구현할 수 있다.'] }]
+      },
+      '건설': {
+        '철근 콘크리트': [{ area: '배근·거푸집·타설·품질관리', list: ['[12철콘01-01] 작업계획서에 따라 각 부재에 필요한 콘크리트 물량을 분배할 수 있다.', '[12철콘01-02] 시방서 및 설계도서에 따라 타설 이음부의 처리방법을 결정할 수 있다.', '[12철콘02-01] 설계도서에 따라 철근의 피복 두께와 이음·정착 길이를 정확히 배근할 수 있다.', '[12철콘02-02] 품질관리계획에 따라 슬럼프 시험 및 압축강도 공시체를 제작·관리할 수 있다.', '[12철콘03-01] 콘크리트 양생 및 표면 결함 원인을 분석하고 보수 계획을 수립할 수 있다.'] }],
+        '측량': [{ area: '거리·각·수준 측량', list: ['[12측량01-01] 측량 장비를 안전하게 설치하고 거리 및 각 측량을 수행할 수 있다.', '[12측량02-01] 수준 측량 데이터를 야장에 기록하고 오차를 보정하여 표고를 산출할 수 있다.', '[12측량03-01] GNSS 및 토털스테이션을 활용하여 지형 현황도를 작성할 수 있다.'] }]
+      },
+      '화학 공업·재료': {
+        '공업 화학': [{ area: '무기·유기 공업 화학 및 공정', list: ['[12공화01-01] 화학 공정의 물질 수지와 에너지 수지 개념을 이해하고 계산할 수 있다.', '[12공화02-01] 주요 무기·유기 화학 제품의 제조 공정과 반응 조건을 설명할 수 있다.', '[12공화03-01] 실험실 안전 수칙을 준수하며 화학 물질의 물성과 순도를 분석할 수 있다.'] }]
+      }
+    }
+  };
+
+  const hsActivities = [
+    ['유무선 네트워크 장치의 연결 구조를 도식화하고 공유 폴더 설정 실습 수행하기', '교실 환경에 적합한 유무선 네트워크 구성도를 설계하고 전송 특성 비교 보고서 작성하기', '네트워크 연결 장애 사례를 분석하고 단계별 점검 절차를 실습으로 검증하기'],
+    ['센서와 액추에이터를 연결해 교실 환경 모니터링 피지컬 컴퓨팅 프로토타입 제작하기', '일상 문제를 해결하는 IoT 시스템 동작 흐름을 설계하고 마이크로컨트롤러로 구현하기', '피지컬 컴퓨팅 산출물의 센서 오차를 측정하고 조건을 조정해 동작 안정성 높이기'],
+    ['컴퓨팅 시스템의 CPU·메모리 자원 사용량을 관찰하고 병목 원인 분석하기', '운영체제의 작업 스케줄링 원리를 사례로 비교하고 효율적 자원 관리 방안 정리하기', '시스템 성능 저하 상황을 가정해 점검 항목과 개선 방안을 발표 자료로 구성하기'],
+    ['텍스트와 이미지 파일에 다양한 압축 방식을 적용해 압축률과 원본 보존 여부 비교하기', '반복 문자열의 런길이(RLE) 압축 과정을 직접 수행하고 저장 효율 분석하기', '자료의 활용 목적에 따라 손실·무손실 압축 선택 기준을 표와 보고서로 정리하기'],
+    ['치환·전치 암호화 방식으로 메시지를 암호화·복호화하고 빈도 분석 취약점 점검하기', '대칭키와 공개키 암호화 방식의 키 교환 과정을 시뮬레이션하며 장단점 비교하기', '일상 서비스의 보안 취약 사례를 조사하고 암호화 적용 개선안 제시하기'],
+    ['공공데이터를 수집·정제해 결측치와 이상치를 처리하고 핵심 추세 도출하기', '학급 설문 데이터를 전처리해 항목별 상관관계를 분석하고 인사이트 정리하기', '빅데이터 처리 단계별 오류 사례를 찾아 데이터 품질 개선 방안 제안하기'],
+    ['동일 데이터를 막대·선·워드클라우드 등 다양한 그래프로 시각화하고 전달력 비교하기', '분석 목적에 맞는 차트 유형을 선정해 데이터 스토리텔링 인포그래픽 제작하기', '왜곡된 그래프 사례를 비판적으로 분석하고 객관적 시각화 기준 적용하기'],
+    ['복잡한 일상 과제를 하위 문제로 분해하고 핵심 변수·규칙을 추출해 모델링하기', '학교 행사 운영 절차를 입력·처리·출력 구조로 추상화해 해결 모델 설계하기', '문제 분해 결과물을 동료와 검토해 누락된 조건과 예외 상황을 보완하기'],
+    ['순차 탐색과 이진 탐색의 비교 횟수를 데이터 크기별로 측정해 효율성 분석하기', '정렬 여부와 데이터 특성에 맞는 탐색 전략을 선택해 검색 프로그램 구현하기', '탐색 알고리즘의 실행 과정을 단계별 추적표로 정리하고 시간 복잡도 비교하기'],
+    ['버블·선택·삽입 정렬의 교환 횟수를 비교하고 데이터 상태별 성능 차이 분석하기', '정렬 알고리즘을 코드로 구현하고 실행 결과를 시각화해 동작 원리 설명하기', '실제 데이터 목록을 다중 기준으로 정렬하는 프로그램을 작성하고 결과 검증하기'],
+    ['문제 조건에 맞는 변수와 자료형을 선택해 계산·변환 프로그램을 설계하고 구현하기', '자료형 변환 오류 사례를 분석하고 예외 상황을 방지하는 입력 검증 코드 작성하기', '서로 다른 자료구조의 장단점을 비교해 과제에 적합한 저장 방식 적용하기'],
+    ['CSV·텍스트 파일을 읽어 통계 요약 결과를 새 파일로 저장하는 프로그램 작성하기', '표준 입출력으로 사용자 데이터를 입력받아 자동 분류·기록하는 도구 구현하기', '파일 입출력 과정에서 발생하는 인코딩·경로 오류를 예외 처리로 보완하기'],
+    ['2차원 리스트를 활용해 좌석 배치·성적표 처리 프로그램을 설계하고 구현하기', '행렬 또는 표 형태의 데이터를 구조화해 조건별 검색·집계 기능 작성하기', '다차원 데이터 탐색 시 인덱스 오류를 점검하고 반복 구조를 최적화하기'],
+    ['조건문과 반복문을 중첩해 메뉴 선택형 정보 관리 프로그램을 구현하기', '복합 조건 분기에서 발생하는 논리 오류를 테스트 케이스로 찾아 수정하기', '반복 종료 조건과 분기 구조를 리팩토링해 코드 가독성과 안정성 높이기'],
+    ['반복 기능을 함수로 분리하고 모듈화해 유지보수가 쉬운 프로그램 구조 설계하기', '매개변수와 반환값 설계 기준을 세워 팀 공동 프로젝트용 함수 라이브러리 작성하기', '함수 단위 테스트를 수행해 입력 경계값에서의 동작 정확성 검증하기'],
+    ['실세계 대상을 속성과 메서드로 추상화해 클래스 기반 시뮬레이션 프로그램 구현하기', '객체 간 상호작용을 설계하고 상속·캡슐화를 적용해 코드 확장성 개선하기', '객체지향 설계도를 작성한 뒤 동료 피드백을 반영해 클래스 구조 보완하기'],
+    ['의도적 오류가 포함된 코드를 디버깅하고 원인·수정 내역을 오류 보고서로 작성하기', '경계값과 예외 입력을 포함한 테스트 시나리오를 설계해 프로그램 품질 검증하기', '실행 시간과 메모리 사용을 측정해 비효율적인 알고리즘 구간을 개선하기'],
+    ['상태 공간 탐색 원리를 활용해 미로 찾기·경로 탐색 지능 에이전트 설계하기', '규칙 기반 추론 과정을 의사결정 나무로 구성하고 판단 근거 설명하기', '탐색 전략별 경로 길이와 탐색 횟수를 비교해 최적 에이전트 조건 도출하기'],
+    ['지도학습과 비지도학습의 학습 데이터 구조와 적용 사례를 비교 분석하기', '분류·회귀·군집 문제 유형을 구분하고 실생활 데이터에 적합한 학습 방식 제안하기', '학습 데이터의 편향이 모델 예측 결과에 미치는 영향을 실험으로 검증하기'],
+    ['직접 수집·전처리한 데이터로 기계학습 모델을 학습시키고 정확도 평가하기', '오분류 사례를 분석해 데이터 보강 및 하이퍼파라미터 조정으로 성능 개선하기', '완성한 AI 모델의 한계와 윤리적 고려 사항을 정리해 발표하기'],
+    ['디지털 전환이 관심 진로 분야의 직무 변화에 미치는 영향을 조사해 보고서 작성하기', '미래 사회에서 요구되는 소프트웨어·AI 융합 역량을 분석하고 진로 계획 수립하기', '디지털 기술의 사회적 파급 효과를 긍정·부정 측면에서 균형 있게 토의하기'],
+    ['직접 제작한 디지털 콘텐츠에 적합한 CCL 이용 허락 조건을 선택하고 근거 설명하기', '개인정보 노출 위험 요소를 점검하는 체크리스트를 작성해 실제 사례에 적용하기', '저작권 침해와 공정 이용 사례를 비교해 안전한 정보 공유 가이드 제작하기'],
+    ['생성형 AI 활용 과정의 윤리적 쟁점을 분석하고 학급 공동 활용 규범 제안하기', '디지털 격차와 알고리즘 편향 사례를 탐구하고 포용적 해결 방안 토의하기', '허위 정보 판별 기준을 수립해 실제 온라인 기사·게시물의 신뢰성 검증하기']
+  ];
+
+  function syncClusterVisibility() {
+    const isVoc = $('school').value === '특성화고·마이스터고';
+    if ($('clusterGroup')) $('clusterGroup').hidden = !isVoc;
+  }
+
+  function currentSubjectMap() {
+    const school = $('school').value;
+    if (school === '특성화고·마이스터고') {
+      const cluster = $('cluster').value;
+      return (standardsDB[school] && standardsDB[school][cluster]) || {};
+    }
+    return standardsDB[school] || {};
+  }
+
+  function libraryKey() {
+    const school = $('school').value;
+    const cluster = school === '특성화고·마이스터고' ? $('cluster').value : '';
+    const subj = $('subject').value.trim();
+    return `setuk-lib-v2|${school}|${cluster}|${subj}`;
+  }
+
+  function renderSubjectMenu(filterText = '') {
+    const menu = $('subjectMenu');
+    if (!menu) return;
+    menu.replaceChildren();
+    const map = currentSubjectMap();
+    const names = Object.keys(map);
+    const q = String(filterText || '').trim().toLowerCase();
+    const filtered = q ? names.filter(n => n.toLowerCase().includes(q)) : names;
+    const currentVal = $('subject').value.trim();
+
+    if (!filtered.length) {
+      const empty = node('div', '목록에 없는 과목입니다 (직접 입력 가능)', menu);
+      empty.className = 'comboItem';
+      empty.style.color = 'var(--muted)';
+      return;
+    }
+
+    filtered.forEach(name => {
+      const count = (map[name] || []).reduce((acc, g) => acc + (g.list ? g.list.length : 0), 0);
+      const item = node('div', '', menu);
+      item.className = 'comboItem' + (name === currentVal ? ' selected' : '');
+      node('span', name, item);
+      node('small', `${count}개 기준`, item);
+      item.onclick = () => {
+        $('subject').value = name;
+        menu.hidden = true;
+        reset(false);
+        verifyStandardsWithAI(true);
+      };
+    });
+  }
+
+  function subjectOptions(autoSelectFirst = false) {
+    syncClusterVisibility();
+    const schoolStd = currentSubjectMap();
+    const names = Object.keys(schoolStd);
+    if (autoSelectFirst && names.length && !names.includes($("subject").value.trim())) {
+      $("subject").value = names[0];
+    }
+    renderSubjectMenu('');
+  }
+
+  function defaultTopics() {
+    const subjVal = $("subject").value.trim();
+    const groups = currentSubjectMap()[subjVal];
+    if (!Array.isArray(groups)) return [];
+    return groups.flatMap(g => g.list.map(t => ({ t, area: g.area })));
+  }
+
+  function getTopics() {
+    const defaults = defaultTopics();
+    const areaMap = new Map(defaults.map(d => [d.t, d.area]));
+    const defaultTexts = new Set(defaults.map(d => d.t));
+    try {
+      const saved = JSON.parse(localStorage.getItem(libraryKey()));
+      if (Array.isArray(saved) && saved.length > 0) {
+        return saved.map(item => {
+          const t = typeof item === "string" ? item : item.t;
+          const area = (typeof item === "object" && item.area) || areaMap.get(t) || '';
+          const custom = typeof item === "object" && typeof item.custom === "boolean"
+            ? item.custom
+            : !defaultTexts.has(t);
+          return { t, area, custom };
+        });
+      }
+    } catch (e) {}
+    return defaults.map(d => ({ t: d.t, area: d.area, custom: false }));
+  }
+
+  function saveCriteria() {
+    try {
+      localStorage.setItem(libraryKey(), JSON.stringify(items.map(x => ({
+        t: x.t,
+        area: x.area || '',
+        custom: isCustom(x)
+      }))));
+    } catch (e) {}
+  }
+
+  function hasBatchim(word) {
+    const s = String(word || '').replace(/[^가-힣0-9a-zA-Z]/g, '');
+    if (!s) return false;
+    const ch = s.charCodeAt(s.length - 1);
+    if (ch >= 0xAC00 && ch <= 0xD7A3) return (ch - 0xAC00) % 28 !== 0;
+    return /[013678lmnrLMNR]/.test(s[s.length - 1]);
+  }
+
+  function josa(word, pair) {
+    const [withB, withoutB] = pair.split('/');
+    if (pair === '으로/로') {
+      const s = String(word || '').replace(/[^가-힣]/g, '');
+      if (s && ((s.charCodeAt(s.length - 1) - 0xAC00) % 28) === 8) return withoutB;
+    }
+    return hasBatchim(word) ? withB : withoutB;
+  }
+
+  function stripStandardPrefix(raw) {
+    return String(raw || '')
+      .replace(/^\s*(?:\[[^\]]+\]\s*)+/, '')
+      .replace(/^\s*(?:\d+(?:[.\-]\d+)*\.?|\(\d+\)|[①-⑳]|[가-힣]\.)\s+/, '')
+      .replace(/[.。]+$/, '')
+      .trim();
+  }
+
+  function stripStdCodes(text) {
+    return String(text || '')
+      .replace(/\[(?:\d{1,2}[가-힣a-zA-ZⅠⅡⅢ()·\s]*\d{1,2}[-.\d]*)\]\s*/g, '')
+      .replace(/^\s*(?:\d+(?:[.\-]\d+){1,3}\.?)\s+/, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function hashText(str) {
+    let h = 0;
+    const s = String(str || '');
+    for (let i = 0; i < s.length; i++) {
+      h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+    }
+    return Math.abs(h);
+  }
+
+  function extractStandardFocus(raw) {
+    const clean = stripStandardPrefix(raw);
+    if (!clean) return { topic: '핵심 학습 내용', action: '핵심 개념 적용' };
+
+    const clauses = clean
+      .split(/(?:,\s*|\s+(?:하고|하며|하여|해서|있으며|있고)\s+)/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    const mainClause = clauses[clauses.length - 1] || clean;
+    const strippedCond = mainClause
+      .replace(/^.*?(?:에\s*따라|을\s*바탕으로|를\s*바탕으로|을\s*통해|를\s*통해|을\s*활용하여|를\s*활용하여|을\s*이용하여|를\s*이용하여|에서)\s+/, '')
+      .trim() || mainClause;
+
+    const trailingVerbRe = /\s+[가-힣·]*(?:할\s*수\s*있다|수\s*있다|한다|된다|이다|있다|본다|기른다|익힌다|높인다|살핀다|구한다|푼다|만든다|읽는다|쓴다|그린다|안다|찾는다|갖는다|지닌다|느낀다|나눈다|이룬다|이끈다|다룬다|보인다|살펴본다|알아본다|배운다|펼친다|다진다)$/;
+
+    let topic = '';
+    let verbNoun = '';
+    const objMatch = strippedCond.match(/^(.+?)[을를]\s+([가-힣·\s]+)$/);
+
+    if (objMatch && objMatch[1].trim().length >= 3) {
+      topic = objMatch[1].trim();
+      const rawVerb = objMatch[2].trim();
+      const hada = rawVerb.match(/^([가-힣·]+?)(?:할\s*수\s*있다|할\s*수\s*있으며|한다|함|하기)$/);
+      if (hada && hada[1].length >= 2) {
+        verbNoun = hada[1].replace(/·/g, ' 및 ');
+      }
+    } else {
+      topic = strippedCond.replace(trailingVerbRe, '').trim();
+    }
+
+    if (!topic || topic.length < 3 || /다$/.test(topic)) {
+      topic = mainClause.replace(trailingVerbRe, '').trim();
+    }
+    if (!topic || topic.length < 3 || /다$/.test(topic)) {
+      topic = clean.replace(trailingVerbRe, '').trim();
+    }
+
+    topic = topic
+      .replace(/\s*[가-힣·]+다$/, '')
+      .replace(/[,·\s]+$/, '')
+      .replace(/[을를]$/, '')
+      .trim();
+
+    if (topic.length > 32) {
+      const shortened = topic.replace(/^.*?(?:통해|따라|바탕으로|관한|대한|위한|필요한|따른)\s+/, '').trim();
+      if (shortened.length >= 4) topic = shortened;
+    }
+    topic = topic.replace(/[,·\s]+$/, '').replace(/[을를]$/, '').trim() || '핵심 학습 내용';
+
+    const action = verbNoun ? `${topic} ${verbNoun}` : topic;
+    return { topic, action };
+  }
+
+  function recommendations(x) {
+    if (Array.isArray(x.recs) && x.recs.length === 6) {
+      return x.recs;
+    }
+    const { topic, action } = extractStandardFocus(x.t);
+    const seed = hashText(x.t);
+
+    const easyPool = [
+      `${topic}의 핵심 개념과 주요 용어를 학습 자료에서 찾아 표로 정리하기`,
+      `${topic}${josa(topic, '와/과')} 관련된 핵심 내용을 도식이나 마인드맵으로 구조화하여 요약하기`,
+      `${action}의 기본 원리를 예시 자료와 비교하며 핵심 특징 3가지를 정리하기`,
+      `${topic}${josa(topic, '이/가')} 드러난 구체적 사례를 찾아 주요 내용을 간단히 설명하기`,
+      `${action}의 기본 절차를 순서대로 정리하고 스스로 점검표 작성하기`,
+      `${topic}에 관한 기초 질문을 만들고 핵심 내용을 한 문단으로 요약하기`,
+      `${topic}의 주요 요소를 기준에 따라 분류해 보고 공통점과 차이점 확인하기`,
+      `${action} 과정을 예시와 대조하며 연습하고 어려웠던 점과 배운 점 기록하기`,
+      `${topic}${josa(topic, '을/를')} 주제로 핵심 개념 카드를 제작하고 짝과 서로 설명하기`
+    ];
+
+    const midPool = [
+      `실제 자료와 조건을 비교·분석하여 ${action}의 근거를 탐구 보고서로 정리하기`,
+      `${topic}${josa(topic, '와/과')} 관련된 문제 상황을 분석하고 해결 방안을 토의하여 발표 자료로 제작하기`,
+      `${action} 과정을 직접 수행하고 동료 및 교사의 피드백을 반영해 결과물을 보완하기`,
+      `서로 다른 관점이나 자료를 대조하여 ${topic}의 특징과 의미를 논리적으로 설명하기`,
+      `${topic}${josa(topic, '을/를')} 주제로 탐구 질문을 설정하고 근거 자료를 수집·검증하여 결론 도출하기`,
+      `${action} 과정에서 발생할 수 있는 오류나 한계를 찾아 개선 방안을 제안하고 발표하기`,
+      `두 가지 이상의 사례를 비교하여 ${topic}의 적용 조건과 효과를 표와 글로 체계화하기`,
+      `${topic}${josa(topic, '을/를')} 바탕으로 시각 자료나 설명 콘텐츠를 기획·제작하여 공유하기`,
+      `${action} 결과를 평가 기준표에 따라 점검하고 수정 전후의 변화를 성찰 보고서로 작성하기`
+    ];
+
+    const pick3 = (pool, offset) => {
+      const n = pool.length;
+      const start = (seed + offset) % n;
+      const step = 2 + (seed % 2); // 2 or 3 (서로소에 가까워 중복 없이 3개 추출)
+      const picked = [];
+      for (let i = 0; picked.length < 3 && i < n * 2; i++) {
+        const val = pool[(start + i * step) % n];
+        if (!picked.includes(val)) picked.push(val);
+      }
+      return picked;
+    };
+
+    const easy3 = pick3(easyPool, 0).map(text => ({ tier: '기초', text }));
+
+    const m = x.t.match(/^\[12정(\d{2})-(\d{2})\]/);
+    if (m) {
+      const offsets = [0, 0, 3, 7, 17, 20], a = +m[1], b = +m[2];
+      if (a >= 1 && a <= 5 && b >= 1 && b <= [0, 3, 4, 10, 3, 3][a]) {
+        const midList = hsActivities[offsets[a] + b - 1].map(text => ({ tier: '중간', text }));
+        return [...easy3, ...midList];
+      }
+    }
+
+    const mid3 = pick3(midPool, 4).map(text => ({ tier: '중간', text }));
+    return [...easy3, ...mid3];
+  }
+
+  function isCustom(x) {
+    if (typeof x.custom === "boolean") return x.custom;
+    return !defaultTopics().some(d => d.t === x.t);
+  }
+
+  async function removeCustom(x) {
+    if (!(await showConfirm(x ? "이 성취기준을 삭제할까요?" : "추가한 성취기준을 모두 삭제할까요?"))) return;
+    items = items.filter(y => x ? y !== x : !isCustom(y));
+    saveCriteria();
+    try {
+      localStorage.setItem("setuk-v1", JSON.stringify({ fields: fields.map(k => $(k).value), items, rows: [] }));
+    } catch (e) {}
+    invalidate(1);
+    render();
+  }
+
+  function reset(autoSelectSubject = false) {
+    subjectOptions(autoSelectSubject);
+    items = getTopics().map(v => ({
+      t: typeof v === "string" ? v : v.t,
+      area: typeof v === "string" ? '' : (v.area || ''),
+      custom: typeof v === "string" ? false : v.custom,
+      on: false,
+      act: '',
+      s: []
+    }));
+    rows = [];
+    activeCriteria = [];
+    if ($('aiVerifyStatus')) $('aiVerifyStatus').textContent = '';
+    render();
+    renderRows();
+  }
+
+  function render() {
+    $('criteria').replaceChildren();
+    $('activities').replaceChildren();
+    $('statements').replaceChildren();
+    const selectedCount = items.filter(x => x.on).length;
+    if ($('selectedCountBadge')) {
+      $('selectedCountBadge').textContent = `선택됨: ${selectedCount}개`;
+    }
+
+    let last = '';
+    items.forEach((x) => {
+      const m = x.t.match(/^\[\d+정(\d{2})-/);
+      const area = x.area || (m ? ['컴퓨팅 시스템', '데이터', '알고리즘과 프로그래밍', '인공지능', '디지털 문화'][Number(m[1]) - 1] : '직접 등록');
+      if (area !== last) {
+        node('h3', area, $('criteria'));
+        last = area;
+      }
+      if (!x.on && $('filter').value.trim() && !x.t.includes($('filter').value.trim())) return;
+
+      const l = node('label', '', $('criteria'));
+      const ch = node('input', '', l);
+      ch.type = 'checkbox';
+      ch.checked = x.on;
+      ch.onchange = () => {
+        x.on = ch.checked;
+        invalidate(1);
+        render();
+      };
+
+      const text = node('span', x.t, l);
+      text.style.flex = '1';
+
+      if (isCustom(x)) {
+        const del = node('button', '삭제', l);
+        del.type = 'button';
+        del.className = 'deleteCriterion';
+        del.setAttribute('aria-label', x.t + ' 삭제');
+        del.onclick = e => {
+          e.preventDefault();
+          e.stopPropagation();
+          removeCustom(x);
+        };
+      }
+
+      if (!x.on) return;
+
+      /* STEP 03 Activity Card */
+      const d = node('div', '', $('activities'));
+      d.className = 'item';
+      const hdr = node('div', '', d);
+      hdr.className = 'itemHeader';
+      node('strong', x.t, hdr);
+
+      const rec = node('select', '', d);
+      rec.style.cssText = 'display:block;width:100%;margin:8px 0 10px 0';
+      const ph = node('option', '추천 학습활동 6가지 중 선택 (기초 3 · 중간 3)', rec);
+      ph.value = '';
+      ph.disabled = true;
+      ph.selected = true;
+      const recList = recommendations(x);
+      const grpEasy = document.createElement('optgroup');
+      grpEasy.label = '🟢 기초(쉬운) 난이도 학습활동 (3가지)';
+      const grpMid = document.createElement('optgroup');
+      grpMid.label = '🔵 중간 난이도 학습활동 (3가지)';
+      let easyIdx = 0, midIdx = 0;
+      recList.forEach(item => {
+        const isEasy = item.tier === '기초';
+        const num = isEasy ? ++easyIdx : ++midIdx;
+        const o = document.createElement('option');
+        o.textContent = `[${item.tier} ${num}] ${item.text}`;
+        o.value = item.text;
+        (isEasy ? grpEasy : grpMid).append(o);
+      });
+      rec.append(grpEasy, grpMid);
+
+      const t = node('textarea', '', d);
+      rec.value = recList.some(r => r.text === x.act) ? x.act : '';
+      rec.onchange = () => {
+        const chosen = rec.value;
+        if (!chosen) return;
+        x.act = chosen;
+        t.value = chosen;
+        t.dispatchEvent(new Event('input', { bubbles: true }));
+      };
+      t.placeholder = '실제 수행한 학습활동, 결과물, 관찰 내용을 입력하세요';
+      t.value = x.act;
+      t.oninput = () => { x.act = t.value; };
+
+      /* STEP 04 Statements Card */
+      if (x.s && x.s.length) {
+        const p = node('div', '', $('statements'));
+        p.className = 'item';
+        const shdr = node('div', '', p);
+        shdr.className = 'itemHeader';
+        node('strong', x.t, shdr);
+        const regen = node('button', '다른 역량 조합 생성', shdr);
+        regen.className = 'secondary sm';
+        regen.type = 'button';
+        regen.onclick = () => regenerateAI(x);
+
+        const g = node('div', '', p);
+        g.className = 'grid';
+        x.s.forEach((v, j) => {
+          const z = node('div', '', g);
+          node('small', levels[j] + (x.tags?.[j] ? ' · ' + x.tags[j] : ''), z);
+          const q = node('textarea', '', z);
+          q.value = v;
+          const cnt = node('div', '', z);
+          cnt.className = 'stmtCounter';
+          const lintEl = node('div', '', z);
+          lintEl.className = 'lintBox';
+          const updateStmtMeta = () => {
+            const { maxB, targetChars } = stmtByteBudget();
+            const b = bytes(q.value), c = len(q.value);
+            cnt.innerHTML = `<span>권장 ~${targetChars}자 · ${maxB}B</span><span>${c}자 / ${b}B</span>`;
+            cnt.classList.toggle('over', b > maxB);
+            renderLintBadges(lintEl, q.value);
+          };
+          updateStmtMeta();
+          q.oninput = () => {
+            x.s[j] = q.value;
+            updateStmtMeta();
+          };
+        });
+      }
+    });
+  }
+
+  /* 2026 교과세특 기재요령 자동 점검기 (기재 금지 항목 및 추상·과장 표현 탐지) */
+  const banRules = [
+    { re: /대회|경시|올림피아드|수상|입상|최우수상|우수상|장려상|금상|은상|동상/g, label: '대회·수상 기재 제한' },
+    { re: /방과후/g, label: '방과후학교 기재 제한' },
+    { re: /K-?MOOC|MOOC|무크/gi, label: 'MOOC 관련 기재 제한' },
+    { re: /소논문|R&E|사사과정/gi, label: '소논문·연구실적 기재 제한' },
+    { re: /동아리활동|봉사활동|자율활동|진로활동|창의적\s*체험활동|창체/g, label: '창체 영역 중복 기재 주의' }
+  ];
+  const vagueRules = [
+    { re: /학업역량이\s*우수|협동심이\s*뛰어|적극적으로\s*참여하고|성실하게\s*참여함|완벽하게|탁월함|매우\s*우수함|뛰어남/g, label: '추상·과장 표현(구체적 행동으로 수정 권장)' }
+  ];
+
+  function lintSetuk(text) {
+    const bans = [];
+    const vagues = [];
+    const s = String(text || '');
+    for (const r of banRules) {
+      const m = s.match(r.re);
+      if (m) bans.push(`${r.label}(${[...new Set(m)].join(', ')})`);
+    }
+    for (const r of vagueRules) {
+      const m = s.match(r.re);
+      if (m) vagues.push(`${r.label}(${[...new Set(m)].join(', ')})`);
+    }
+    return { bans, vagues };
+  }
+
+  function renderLintBadges(container, text) {
+    container.replaceChildren();
+    const { bans, vagues } = lintSetuk(text);
+    bans.forEach(msg => {
+      const b = node('span', '⛔ ' + msg, container);
+      b.className = 'lintBadge ban';
+    });
+    vagues.forEach(msg => {
+      const b = node('span', '⚠ ' + msg, container);
+      b.className = 'lintBadge vague';
+    });
+    if (!bans.length && !vagues.length && String(text || '').trim()) {
+      const ok = node('span', '✓ 기재요령 점검 통과', container);
+      ok.className = 'lintBadge ok';
+    }
+  }
+  /* Offline Rule Engine (2026 기재요령: 관찰근거 → 구체적 행동 → 성취특성 → 변화·성장 반영) */
+  const activityProfiles = [
+    [/네트워크|유무선|유선|무선|공유 폴더/, '네트워크', [
+      '네트워크 실습에서 연결 장애 원인을 장치 설정과 전송 구간으로 구분해 점검하고, 피드백을 반영해 점검 순서를 보완함',
+      '수업 과제에서 유무선 통신 방식의 전송 안정성과 이동성을 비교하여 환경에 적합한 연결 구성을 설계하고 근거를 설명함',
+      '네트워크 구성 실습에서 주요 장치의 역할을 연결 구조와 함께 정리하고 통신 흐름을 검증함',
+      '연결 상태 점검 과정에서 발견한 설정 오류를 단계적으로 수정하여 정상 통신을 구현함',
+      '초기에는 네트워크 장치별 역할을 구분하는 데 어려움을 보였으나, 안내 자료와 피드백을 참고해 기본 연결 특징을 정리함',
+      '제시된 점검 절차에 따라 장치 연결 상태를 단계별로 확인하고 교사의 안내를 반영해 연결 오류를 수정함'
+    ]],
+    [/암호|보안|개인정보/, '정보 보호', [
+      '정보 보호 탐구 활동에서 정보 노출 경로를 분석하고 암호화 방식별 한계를 비교하여 개선 대안을 제시함',
+      '사례 분석 수업에서 보안 위협 유형과 보호 기준을 검토하고 적용 조건에 맞는 관리 방안을 구체화함',
+      '암호화 실습을 통해 정보 보호 원리를 실제 사례와 연결하고 안전한 데이터 관리 절차를 정리함',
+      '개인정보 보호 점검 활동에서 노출 위험 요소를 찾아 보호 설정을 적용하고 전후 차이를 확인함',
+      '초기에는 보호 대상 정보 구분에 어려움을 보였으나, 사례 점검을 거듭하며 기본 보안 수칙을 스스로 적용함',
+      '제시된 보안 사례에서 위험 요소를 단계별로 확인하고 피드백을 반영해 기본 대응 절차를 정리함'
+    ]],
+    [/압축/, '데이터 압축', [
+      '데이터 압축 실습에서 압축 전후 용량과 손실 여부를 비교 분석하고 자료 목적에 따른 방식 선택 근거를 제시함',
+      '문자열 및 이미지 압축 활동에서 반복 패턴의 효율을 검토하고 손실·무손실 방식의 적용 조건을 비교함',
+      '압축 전후 파일 크기를 측정하여 저장 효율 차이를 확인하고 압축의 필요성을 사례와 연결해 설명함',
+      '자료 유형에 따라 적합한 압축 방식을 적용하고 실행 결과의 용량 변화를 표로 정리함',
+      '초기에는 압축 방식의 차이를 구분하기 어려워했으나, 단계별 비교 실습을 통해 용량 변화 원리를 이해함',
+      '안내된 절차에 따라 파일 압축을 수행하고 교사의 피드백을 반영해 원본과 압축 파일의 차이를 정리함'
+    ]],
+    [/파이썬|코딩|프로그래밍|프로그램|반복문|조건문|알고리즘/, '프로그래밍', [
+      '프로그래밍 과제에서 오류 입력값을 분류하고 예외 처리 조건을 추가해 실행 안정성을 높였으며, 주석으로 알고리즘 흐름을 설명함',
+      '문제 해결 코딩 활동에서 절차를 단계별로 분해해 제어 구조를 설계하고, 실행 결과를 검증하며 코드 효율을 개선함',
+      '수업 실습에서 문제 요구에 맞게 변수와 제어 구조를 조합해 프로그램을 작성하고 실행 결과를 점검함',
+      '입력과 출력의 관계를 추적하며 논리 오류 발생 지점을 찾아 코드를 수정하고 정상 동작을 구현함',
+      '반복·조건 설정 초기에 어려움을 보였으나, 실행 결과를 단계별로 확인하고 교사 피드백을 반영해 기본 프로그램을 완성함',
+      '예시 코드의 실행 순서를 따라가며 오류 지점을 점검하고, 수정 과정을 거쳐 요구된 출력 결과를 완성함'
+    ]],
+    [/그래프|통계|데이터|시각화|설문/, '자료 분석', [
+      '데이터 분석 활동에서 분포와 이상치를 검토하고 시각화 방식별 정보 전달 한계를 비교해 해석 근거를 제시함',
+      '자료 탐색 과정에서 결측치와 중복 표기를 정제하고 분석 목적에 적합한 그래프를 선택해 결론을 도출함',
+      '수집한 자료를 기준에 따라 분류·시각화하고 수치와 그래프의 주요 특징을 연결해 설명함',
+      '항목별 자료를 표와 그래프로 정리하며 입력 데이터와 시각화 결과의 일치 여부를 점검함',
+      '초기에는 자료 분류 기준 설정에 어려움을 보였으나, 단계별 피드백을 반영해 항목별 특징을 정리함',
+      '제시된 기준에 따라 자료를 정리하고 그래프에서 두드러진 차이를 찾아 기본적인 의미를 확인함'
+    ]],
+    [/실험|측정|관찰/, '탐구', [
+      '탐구 실험에서 결과에 영향을 미치는 변인을 통제하고 오차 원인을 분석하여 실험 설계의 개선 방향을 제시함',
+      '관찰·측정 활동에서 예상과 실제 결과의 차이를 자료로 비교하고 추가 검증 절차를 구체적으로 제안함',
+      '실험 조건과 측정 결과의 관계를 표와 그래프로 정리하고 핵심 과학 원리와 연결해 설명함',
+      '측정 과정에서 발생한 오차를 점검하고 반복 측정을 통해 일관된 관찰 결과를 도출함',
+      '실험 초기에는 측정 절차 적용에 어려움을 보였으나, 단계별 확인과 피드백을 거쳐 관찰 기록을 완성함',
+      '제시된 실험 순서에 따라 측정값을 기록하고 주요 관찰 특징을 기본 개념과 연결해 정리함'
+    ]],
+    [/토론|토의|논술|주장|찬반/, '논증', [
+      '토론 활동에서 주장과 근거의 타당성을 검토하고 반대 관점의 논거를 분석해 절충 대안을 근거와 함께 제시함',
+      '쟁점 분석 수업에서 서로 다른 입장의 전제를 비교하고 신뢰성 있는 자료를 인용해 자신의 논지를 보완함',
+      '토의 과정에서 자신의 주장과 관련 근거를 논리적으로 연결해 설명하고 상대 의견을 경청해 요약함',
+      '서로 다른 관점의 공통점과 차이점을 기준표로 정리하며 합리적 합의점을 모색하는 과정에 참여함',
+      '초기에는 주장에 맞는 근거를 찾는 데 어려움을 보였으나, 동료 피드백을 반영해 핵심 근거를 보강함',
+      '제시된 자료에서 핵심 주장과 근거를 구분하고 안내된 형식에 따라 자신의 의견을 정리함'
+    ]]
+  ];
+
+  const wordViews = [
+    ['빈도 해석', ['응답 빈도와 글자 크기의 관계를 분석하여 선호도 해석의 근거를 설명함', '응답 빈도를 비교하여 두드러지는 항목과 상대적으로 적은 항목의 의미를 설명함', '항목별 응답 횟수와 글자 크기를 연결하여 결과를 해석함', '빈도가 높은 항목과 낮은 항목을 비교하여 정리함', '글자 크기가 큰 항목을 찾아 응답 빈도와 연결함', '응답 횟수의 기본적인 차이를 확인함']],
+    ['자료 정제', ['같은 의미의 응답을 통합하는 기준을 검토하고 분류 방식이 결과에 미치는 영향을 설명함', '응답 표기의 차이와 중복 여부를 검토하여 일관된 분류 기준을 제안함', '유사한 응답을 분류하고 항목별 빈도를 정리함', '수집한 응답을 일정한 기준으로 구분하여 정리함', '응답을 항목별로 구분함', '제시된 분류 기준에 따라 응답을 정리함']],
+    ['정보 시각화', ['워드클라우드의 글자 크기와 배치가 정보 전달에 미치는 영향을 분석하고 표현 방법을 개선함', '워드클라우드가 전달하는 정보와 정확한 수치 비교의 한계를 구분하여 설명함', '응답 빈도가 드러나도록 워드클라우드를 구성하고 주요 특징을 설명함', '정리한 응답을 워드클라우드로 표현하고 결과를 확인함', '워드클라우드에서 주요 항목을 찾아 구분함', '기본 제작 절차에 따라 워드클라우드를 구성함']],
+    ['조사 설계', ['조사 대상과 질문 방식이 응답 결과에 미치는 영향을 검토하고 해석 범위를 설명함', '응답 수집 기준의 일관성을 검토하여 조사 결과의 신뢰도를 높이는 방법을 제안함', '조사 목적에 맞게 응답을 수집하고 결과를 정리함', '조사 항목과 응답 내용을 연결하여 기록함', '조사 질문에 해당하는 응답을 확인함', '제시된 조사 절차에 따라 응답을 수집함']]
+  ];
+
+  function baseCandidates(x) {
+    const a = x.act.trim(), t = x.t.replace(/^\[[^\]]+\]\s*/, ''), v = Number(x.variant) || 0;
+    const word = /워드\s*클라우드|위드\s*클라우드|word\s*cloud/i.test(a);
+    const food = /음식|먹거리|메뉴/.test(a), classroom = /우리\s*반|학급/.test(a);
+    const subject = food ? (classroom ? '학급의 음식 선호도' : '음식 선호도') : '';
+    let profiles = activityProfiles.filter(p => p[0].test(a));
+    if (!profiles.length) profiles = activityProfiles.filter(p => p[0].test(t));
+    const group = /모둠|조별|팀별|협력|협업|공동/.test(a);
+    const generic = [
+      ['개념 적용·분석', [
+        '수업 탐구 활동에서 핵심 개념 간의 관계를 분석하고 자료에 근거해 적용 타당성을 설명함',
+        '수행평가 과정에서 학습 개념의 적용 조건과 한계를 비교하고 대안을 구체적으로 제시함',
+        '교과 핵심 개념을 과제 요구 사항과 연결해 적용하고 수행 결과를 논리적으로 정리함',
+        '학습 개념의 주요 특징을 사례에 적용해 확인하고 미흡한 부분을 스스로 보완함',
+        '초기에는 개념 적용에 어려움을 보였으나, 예시를 단계별로 확인하고 피드백을 반영해 기본 과제를 완성함',
+        '제시된 학습 자료에서 핵심 요소를 찾아 정리하며 안내된 절차에 따라 과제를 마무리함'
+      ]],
+      ['과정·성장', [
+        '과제 해결 과정에서 발생한 오류 원인을 분석하고 검증 기준을 세워 산출물의 완성도를 높임',
+        '수행 방법별 장단점을 비교해 적합한 절차를 선택하고 동료 피드백을 반영해 결과를 개선함',
+        '과제 수행 절차와 결과의 인과관계를 파악해 정리하고 수정 사항을 반영해 완성함',
+        '단계별 수행 순서에 따라 결과를 점검하고 발견한 문제점을 수정하여 과제를 마무리함',
+        '과제 수행 초기에 절차 구성에 어려움을 겪었으나, 교사의 피드백을 반영해 단계를 수정하며 완성도를 높임',
+        '안내된 절차에 따라 필요한 자료를 확인하고 중간 점검을 거쳐 기본 산출물을 완성함'
+      ]]
+    ];
+    const views = word ? wordViews : profiles.length ? profiles.map(p => [p[1], p[2]]) : generic;
+    const attitudes = [
+      '피드백을 반영해 산출물의 논리적 빈틈을 보완함.',
+      '수행 과정의 오류를 점검하고 개선 근거를 기록함.',
+      '과제 요구 사항과 결과를 대조해 미흡한 부분을 수정함.',
+      '동료와 의견을 조율하며 수행 절차를 체계적으로 정리함.',
+      '어려웠던 부분을 단계별로 재확인하며 개선하려는 태도를 보임.',
+      '교사의 피드백을 바탕으로 부족한 부분을 수정하며 과제를 완성함.'
+    ];
+    x.tags = [];
+    return Array.from({ length: 6 }, (_, j) => {
+      const k = Math.floor(j / 2) * 2 + (j + v) % 2;
+      const view = views[(j + v) % views.length];
+      let sentence = view[1][k];
+      if (word && subject) {
+        if (view[0] === '빈도 해석') sentence = sentence.replace(/^응답 빈도/, subject + ' 조사에서 응답 빈도');
+        if (view[0] === '조사 설계') sentence = sentence.replace(/^조사 목적/, subject + ' 조사 목적').replace(/^조사 대상/, subject + ' 조사 대상');
+        if (view[0] === '자료 정제') sentence = sentence.replace(/^수집한 응답/, subject + ' 응답').replace(/^유사한 응답/, '유사한 음식 응답');
+      }
+      let extra = '';
+      if (group && j % 2 === 1) extra = ' 모둠 활동에서 의견 차이를 기능·역할 기준표로 조율해 공동 산출물의 완성도를 높이는 데 기여함.';
+      else if (!word && j % 2 === 1) extra = ' ' + attitudes[k];
+      x.tags.push(view[0] + (extra ? (group ? ' / 협업 행동' : ' / 피드백·성장') : ''));
+      return sentence.replace(/\.$/, '') + '.' + extra;
+    });
+  }
+
+  function candidates(x) {
+    const a = x.act.trim().replace(/위드\s*클라우드/g, '워드클라우드');
+    const t = x.t.replace(/^\[[^\]]+\]\s*/, '').trim();
+    const v = Number(x.variant) || 0;
+    const { minB, maxB } = stmtByteBudget();
+    const word = /워드\s*클라우드|word\s*cloud/i.test(a);
+    const food = /음식|먹거리|메뉴/.test(a);
+    const topic = food
+      ? (/우리\s*반|학급/.test(a) ? '학급의 음식 선호도' : '음식 선호도')
+      : a.split(/하여|한 후|하고|해서|[,.\n]/)[0].replace(/\s*(조사하기|조사|제작하기|제작|실습하기|실습)$/, '').trim();
+
+    if (word) {
+      const q = topic || '조사 항목';
+      const sets = [
+        ['빈도 해석', `${q} 조사 결과를 워드클라우드로 표현하고 응답 횟수와 글자 크기의 관계를 분석함. 빈도가 높은 항목과 낮은 항목을 비교하여 결과를 해석하고, 시각적 인상만으로 정확한 수치를 판단하기 어렵다는 점을 설명함.`, `${q} 응답을 정리하여 항목별 빈도와 워드클라우드의 글자 크기를 연결함. 두드러지는 항목을 중심으로 조사 결과의 특징을 설명하고 자료에 근거하여 자신의 해석을 정리함.`, `${q} 조사에서 수집한 응답을 확인하고 워드클라우드에 나타난 항목을 구분함. 글자 크기가 큰 항목과 작은 항목을 비교하며 응답 횟수의 차이를 파악함.`],
+        ['자료 정제', `워드클라우드 제작에 활용할 ${q} 응답의 표기 차이와 중복 여부를 검토함. 같은 의미의 응답을 묶는 기준을 설정하고 분류 기준에 따라 빈도와 시각화 결과가 달라지는 이유를 설명함.`, `${q} 응답을 유사한 항목끼리 분류하고 항목별 횟수를 정리함. 정리한 자료를 워드클라우드 제작에 활용하며 입력 자료와 표현 결과가 일치하는지 확인함.`, `${q} 조사에서 제시된 응답을 읽고 같은 항목끼리 구분함. 분류된 자료를 워드클라우드 제작에 활용하고 입력한 항목이 결과물에 나타나는지 확인함.`],
+        ['시각화', `${q} 자료를 워드클라우드로 구성하면서 글자 크기와 배치가 정보 전달에 미치는 영향을 분석함. 주요 항목이 명확하게 드러나는 표현 방법을 비교하고 조사 목적에 적합한 시각화의 조건을 설명함.`, `워드클라우드 제작 과정에서 ${q} 응답의 빈도가 드러나도록 자료를 입력하고 결과물을 구성함. 글자 크기를 중심으로 주요 항목을 설명하며 조사 자료와 시각화 결과의 관계를 정리함.`, `제시된 제작 절차에 따라 ${q} 자료를 워드클라우드에 입력함. 완성된 결과물에서 주요 항목과 글자 크기의 차이를 찾아 조사 자료의 기본 특징을 확인함.`],
+        ['조사 설계', `${q} 조사 목적에 맞는 응답 수집 기준을 검토하고 질문 방식과 조사 범위가 결과에 미치는 영향을 설명함. 워드클라우드에 나타난 특징을 조사 대상의 범위와 연결하여 해석하고 결과의 일반화에 유의함.`, `${q} 조사에 필요한 응답을 수집하고 항목별로 기록하여 워드클라우드 제작 자료를 구성함. 조사 질문과 수집 자료의 관계를 설명하고 결과물에 나타난 주요 특징을 정리함.`, `${q} 조사 질문에 해당하는 응답을 확인하고 제시된 방식에 따라 자료를 기록함. 기록한 응답을 워드클라우드로 표현하는 과정에 참여하며 조사와 결과물의 관계를 확인함.`]
+      ];
+      x.tags = [];
+      return Array.from({ length: 6 }, (_, j) => {
+        const z = sets[(j + v) % sets.length];
+        x.tags.push(z[0]);
+        return expandStatementToBudget(z[1 + Math.floor(j / 2)], x, j, minB, maxB);
+      });
+    }
+
+    const profiles = [
+      [/CCL|크리에이티브\s*커먼즈|저작권|저작물|라이선스|출처\s*표시/i, [
+        ['이용 허락 조건', '직접 제작한 저작물의 공개 목적을 고려하여 CCL 이용 허락 조건을 비교함. 저작자 표시, 변경 허용 여부, 영리 이용 가능 여부가 다른 이용자의 활용 범위에 미치는 영향을 설명하고 적합한 조건을 선택함.', '자신의 창작물에 적용할 CCL 조건을 선택하고 해당 기호가 의미하는 이용 범위를 설명함. 공개할 자료에 이용 허락 정보를 표시하여 다른 사람이 조건을 확인할 수 있도록 구성함.', 'CCL 기호와 저작물 이용 조건을 연결하여 기본적인 의미를 구분함. 제시된 예시를 참고하여 자신의 창작물에 이용 허락 표시를 적용함.'],
+        ['정보 공개 범위', '창작물을 공개할 때 공유 가능한 내용과 보호해야 할 정보를 구분하고 공개 범위에 따른 위험을 검토함. 저작권과 개인정보 보호의 관점에서 공개 자료에 포함할 정보의 적절성을 판단함.', '공개할 창작물의 내용과 보호가 필요한 정보를 구분함. 공유 전에 자료의 공개 범위와 이용 허락 표시를 확인하며 안전한 정보 공유 방법을 설명함.', '공개 가능한 자료와 보호해야 할 정보의 사례를 구분함. 창작물을 공유하기 전에 공개해도 되는 내용인지 확인하고 안내된 보호 방법을 적용함.'],
+        ['저작자 권리와 책임', '창작자의 권리를 보호하면서 다른 사람의 활용을 허용하는 방법을 비교함. CCL 표시가 저작권 포기를 뜻하지 않음을 설명하고 허락 조건을 준수하는 공유 방식의 필요성을 제시함.', '창작물의 저작자와 이용자의 권리 및 책임을 구분하여 설명함. CCL 표시를 활용해 허용되는 이용 방법을 안내하고 저작물 공유 시 지켜야 할 사항을 정리함.', '자신이 만든 자료에도 저작권이 있음을 이해하고 다른 사람의 저작물을 이용할 때 허락 조건을 확인함. 저작자 표시의 필요성을 예시와 연결하여 설명함.'],
+        ['표시와 전달', '창작물에 적용한 CCL 표시가 이용자에게 명확하게 전달되는지 검토함. 기호와 이용 조건의 관계를 설명하고 공유 과정에서 발생할 수 있는 오해를 줄이는 표시 방법을 제안함.', '제작한 자료에 CCL 기호를 배치하고 기호별 의미를 설명함. 이용자가 저작물의 활용 조건을 확인할 수 있도록 표시 위치와 내용을 점검함.', '제시된 CCL 기호 중 선택한 이용 조건에 해당하는 표시를 찾음. 안내에 따라 창작물에 표시를 넣고 결과물에서 해당 기호를 확인함.']
+      ]],
+      [/네트워크|유무선|통신/, [
+        ['연결 방식', '유선과 무선 통신의 특성을 전송 안정성과 이동성 측면에서 비교함. 사용 환경에 따라 연결 방식의 장단점을 판단하고 적합한 네트워크 구성의 근거를 설명함.', '유무선 연결 방식의 특징을 비교하고 네트워크 구성 장치의 역할을 설명함. 연결 환경에 따른 방식의 차이를 정리함.', '유선과 무선 연결의 기본 특징을 구분함. 네트워크 구성에 필요한 장치를 찾아 각각의 역할을 확인함.'],
+        ['구성 및 점검', '네트워크 구성 요소의 연결 관계를 분석하고 통신 장애가 발생할 수 있는 지점을 설명함. 연결 상태와 설정을 구분하여 점검하는 방법을 제안함.', '네트워크 장치의 연결 관계를 구성하고 통신이 이루어지는 과정을 설명함. 연결 상태를 확인하고 기본 점검 절차를 적용함.', '네트워크 구성도를 참고하여 장치의 연결 관계를 확인함. 제시된 절차에 따라 연결 상태를 점검함.']
+      ]],
+      [/압축/, [
+        ['압축 효율', '데이터 압축 전후의 용량을 비교하여 저장 공간 절감 효과를 분석함. 정보 손실 여부와 자료의 사용 목적을 고려하여 적합한 압축 방식의 선택 근거를 설명함.', '압축 전후 파일 크기를 비교하고 압축의 필요성을 설명함. 자료의 종류에 따른 압축 방식의 특징을 정리함.', '압축 전후 파일의 크기를 확인하고 용량의 차이를 구분함. 안내된 절차에 따라 파일 압축 기능을 활용함.'],
+        ['정보 보존', '손실 압축과 무손실 압축의 차이를 정보 보존 관점에서 분석함. 원본 복원이 필요한 상황과 용량 절감이 중요한 상황을 비교하여 적용 조건을 설명함.', '손실 압축과 무손실 압축의 특징을 구분하고 자료 활용 목적과 연결함. 압축 결과를 비교하여 정보 보존 여부를 설명함.', '압축 방식에 따라 원본 정보의 보존 여부가 달라짐을 확인함. 제시된 사례에서 두 압축 방식의 기본 특징을 구분함.']
+      ]]
+    ];
+
+    let matched = profiles.filter(p => p[0].test(a));
+    if (!matched.length) matched = profiles.filter(p => p[0].test(t));
+    if (matched.length) {
+      const views = matched.flatMap(p => p[1]);
+      x.tags = [];
+      return Array.from({ length: 6 }, (_, j) => {
+        const z = views[(j + v) % views.length];
+        x.tags.push(z[0]);
+        return expandStatementToBudget(z[1 + Math.floor(j / 2)], x, j, minB, maxB);
+      });
+    }
+
+    const clean = z => z
+      .replace(/^\s*(?:수업에서|모둠별로|개인별로|조별로)\s*/, '')
+      .replace(/(?:하기|해보기|수행하기|한다|함|제작|작성|조사|분석|실습|발표|비교|활용|정리|탐구|만들기)\s*$/, '')
+      .replace(/\s*(?:을|를|에 대해|에 대한)\s*$/, '')
+      .trim();
+    const parts = a.split(/하여|하고|한\s*후|해서|하면서|통해|및|[,;\n]/).map(clean).filter(z => z.length > 1 && z.length <= 35);
+    const subject = parts[0] || clean(a.slice(0, 32)) || '학습 자료';
+    const output = /보고서/.test(a) ? '보고서' : /발표/.test(a) ? '발표 자료' : /포스터/.test(a) ? '포스터' : /그래프|시각화/.test(a) ? '시각화 결과' : /코딩|프로그램|파이썬/.test(a) ? '실행 결과' : /실험|관찰/.test(a) ? '관찰 기록' : /제작|만들/.test(a) ? '결과물' : '수행 결과';
+    const base = baseCandidates(x);
+    const tails = [
+      `관련 자료와 ${output}을 대조해 판단 근거를 구체화하고 피드백을 반영해 완성도를 높임.`,
+      `대안적 방법과의 차이를 검토하고 오류 원인을 보완해 ${output}의 타당성을 확보함.`,
+      `교과 개념을 ${output}에 적용해 설명하고 중간 점검 과정에서 미흡한 부분을 수정함.`,
+      `수행 절차에 따라 ${output}을 구성하고 자료와 결과의 일치 여부를 확인하며 내용을 보강함.`,
+      `초기에는 적용에 어려움을 보였으나 예시를 단계별로 확인하고 피드백을 반영해 ${output}을 완성함.`,
+      `안내된 절차에 따라 핵심 요소를 구분하고 교사의 조언을 반영해 ${output}을 수정·마무리함.`
+    ];
+
+    return base.map((b, j) => {
+      const first = b.split('. ')[0].replace(/\.$/, '');
+      const q = parts[(j + v) % Math.max(1, parts.length)] || subject;
+      const rawStmt = (j % 2 === 0 ? `${q} 수업 활동에서 ${first}.` : `${first}. ${q} 관련 자료를 바탕으로 수행함.`) + ' ' + tails[j];
+      return expandStatementToBudget(rawStmt, x, j, minB, maxB);
+    });
+  }
+
+  /* Navigation, Counts & Byte Utilities */
+  const sections = [0, 1, 2, 3, 4].map(i => $('sec' + i));
+  const stepBtns = Array.from(document.querySelectorAll('.stepBtn'));
+  const stepLabels = ['01 기초 설정', '02 성취기준 선택', '03 학습활동 입력', '04 수준별 진술문', '05 학생별 기록'];
+
+  function showStage(idx, scrollTop = false) {
+    stage = Math.max(0, Math.min(4, idx));
+    sections.forEach((sec, i) => { sec.hidden = i !== stage; });
+    stepBtns.forEach((btn, i) => {
+      btn.classList.toggle('active', i === stage);
+      btn.classList.toggle('done', i < stage);
+    });
+    $('progress').textContent = `STEP ${stage + 1} / 5 · ${stepLabels[stage]}`;
+    if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function invalidate(fromStage) {
+    if (fromStage <= 3) {
+      rows = [];
+      activeCriteria = [];
+      renderRows();
+    }
+  }
+
+  function counts() {
+    const n = Number($('n').value);
+    const a = Number($('a').value);
+    const b = Number($('b').value);
+    const c = Number($('c').value);
+    if (!Number.isInteger(n) || n < 1 || n > 1000 || a < 0 || b < 0 || c < 0 || a + b + c !== 100) {
+      $('counts').textContent = '학생 수(1~1000명)와 상·중·하 비율 합계(100%)를 확인하세요.';
+      return null;
+    }
+    const raw = [n * a / 100, n * b / 100, n * c / 100];
+    const floored = raw.map(Math.floor);
+    let rem = n - floored.reduce((acc, v) => acc + v, 0);
+    const order = raw.map((v, i) => ({ i, frac: v - floored[i] })).sort((x, y) => y.frac - x.frac);
+    for (let k = 0; k < rem; k++) floored[order[k].i]++;
+    const { count: perCnt, maxB, targetChars } = stmtByteBudget();
+    $('counts').textContent = `총 ${n}명 배정 — 상 ${floored[0]}명(${a}%) · 중 ${floored[1]}명(${b}%) · 하 ${floored[2]}명(${c}%) | 학생당 성취기준 ${perCnt}개 (개당 약 ${maxB}B · ~${targetChars}자)`;
+    updateStmtBudgetNotice();
+    return floored;
+  }
+
+  function perStudentCount() {
+    const val = Number($('perStudent')?.value);
+    return Number.isInteger(val) && val >= 1 && val <= 6 ? val : 4;
+  }
+
+  function limit() {
+    return Math.max(100, Number($('limit').value) || 1500);
+  }
+
+  function stmtByteBudget() {
+    const count = perStudentCount();
+    const total = limit();
+    const maxB = Math.max(150, Math.floor((total - Math.max(0, count - 1)) / count));
+    const minB = Math.max(120, Math.floor(maxB * 0.90));
+    const targetChars = Math.round(maxB / 3);
+    const minChars = Math.round(minB / 3);
+    return { count, total, maxB, minB, targetChars, minChars };
+  }
+
+  function updateStmtBudgetNotice() {
+    const el = $('stmtBudgetNotice');
+    if (!el) return;
+    const { count, maxB, minChars, targetChars } = stmtByteBudget();
+    el.innerHTML = `2026 교과세특 기재요령 기반 후보 진술문입니다 (학생당 <strong>${count}개</strong> 반영 기준 · 성취기준당 <strong>${minChars}~${targetChars}자 / 최대 ${maxB}바이트</strong> 목표). 단순 활동 나열이나 추상적 평가 대신 <strong>관찰 근거 → 구체적 행동 → 성취 특성 → 변화와 성장</strong>이 드러나도록 작성되며, 관찰하지 않은 행동은 반드시 삭제·수정하세요.`;
+  }
+
+  function len(s) {
+    return String(s || '').length;
+  }
+
+  function bytes(s) {
+    let total = 0;
+    for (const ch of String(s || '')) {
+      const code = ch.charCodeAt(0);
+      if (ch === '\n') total += 2;
+      else if (code <= 0x7f) total += 1;
+      else total += 3;
+    }
+    return total;
+  }
+
+  function trimToByteLimit(text, maxBytes = 375) {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (bytes(clean) <= maxBytes) return clean;
+    const sents = clean.split(/(?<=\.)\s+/).filter(Boolean);
+    let acc = '';
+    for (const s of sents) {
+      const next = acc ? acc + ' ' + s : s;
+      if (bytes(next) <= maxBytes) acc = next;
+      else break;
+    }
+    if (acc && bytes(acc) >= 180) return acc;
+    const words = clean.split(' ');
+    let out = '';
+    for (const w of words) {
+      const next = out ? out + ' ' + w : w;
+      if (bytes(next) <= maxBytes - 4) out = next;
+      else break;
+    }
+    return out.replace(/[,·\s]+$/, '').replace(/\.$/, '') + '함.';
+  }
+
+  function expandStatementToBudget(baseText, x, levelIdx, minB, maxB) {
+    let text = stripStdCodes(String(baseText || '').replace(/\s+/g, ' ').trim());
+    if (bytes(text) > maxB) return trimToByteLimit(text, maxB);
+    if (bytes(text) >= minB) return text;
+
+    const tier = Math.floor(levelIdx / 2); // 0: 상, 1: 중, 2: 하
+    const actPhrase = String(x.act || '').trim().split(/[,.\n]/)[0].replace(/(?:하기|해보기|수행하기)$/, '').trim().slice(0, 28) || '수업 과제';
+    const stdCore = extractStandardFocus(x.t).topic.slice(0, 32);
+    const v = (Number(x.variant) || 0) + levelIdx;
+
+    const pools = [
+      [
+        `${actPhrase} 수행 과정에서 교과 핵심 개념을 실제 자료와 대조해 타당성을 검증하고, 수정 전후의 차이를 근거 중심으로 정리함.`,
+        `동료 및 교사의 피드백을 바탕으로 산출물의 논리적 빈틈을 점검하고 대안적 해결 방안을 비교해 완성도를 높이는 변화를 보임.`,
+        `탐구 결과를 발표·공유하는 과정에서 예상 질문을 미리 정리하고, ${stdCore}${josa(stdCore, '와/과')} 연계한 확장 사례를 추가로 제시하여 이해의 폭을 넓힘.`,
+        `수업 활동에서 발견한 오류 원인을 유형별로 분류해 해결 절차를 구조화하였으며, 후속 과제에도 동일한 검증 기준을 일관되게 적용함.`,
+        `서로 다른 해석이 가능한 지점에서 객관적 기준표를 직접 구성해 근거의 신뢰도를 점검하고, 탐구 과정의 한계와 개선 방향까지 구체적으로 기록함.`
+      ],
+      [
+        `${actPhrase} 활동을 단계별로 점검하며 교과 개념과 수행 결과의 연결 관계를 확인하고, 부족한 부분을 보완해 산출물을 완성함.`,
+        `수행 과정에서 발생한 오류를 스스로 찾아 수정하였으며, 교사의 피드백을 반영해 핵심 근거와 설명의 명확성을 높이는 성장을 보임.`,
+        `${stdCore}의 핵심 요소를 정리하여 과제에 적용하고, 동료와의 의견 교환 과정에서 나온 보완점을 결과물에 충실히 반영함.`,
+        `수업 자료와 자신의 수행 결과를 비교 점검하며 절차를 체계화하였고, 과제 마무리 단계에서 누락된 조건을 재확인하여 정확도를 높임.`,
+        `활동 중 확인한 주요 특징을 표와 요약문으로 재구성하여 핵심 내용을 분명하게 전달하고, 다음 학습 단계에 필요한 보완 계획을 정리함.`
+      ],
+      [
+        `초기에는 ${actPhrase}의 핵심 절차를 적용하는 데 다소 시간이 걸렸으나, 단계별 점검표를 활용해 오류 지점을 확인하며 기본 과제를 완성함.`,
+        `교사의 피드백을 바탕으로 미흡했던 부분을 하나씩 수정하고, 교과 개념의 기본 원리를 예시와 연결해 설명할 수 있도록 점진적으로 개선함.`,
+        `수행 과정에서 막히는 부분을 질문하여 해결 방향을 찾았으며, ${stdCore}의 기초 요소를 빠뜨리지 않고 결과물에 반영하려는 노력을 보임.`,
+        `수업에서 제시된 예시 자료와 자신의 작업물을 비교하며 부족한 항목을 보충하였고, 반복 점검을 거쳐 요구된 산출물 형식을 충실히 갖춤.`,
+        `활동 마무리 단계에서 자신이 수정한 내용과 배운 점을 간단히 정리하며, 다음 수행 과제에서도 단계별 확인 습관을 이어가고자 노력함.`
+      ]
+    ];
+
+    const pool = pools[tier] || pools[1];
+    for (let k = 0; k < pool.length && bytes(text) < minB; k++) {
+      const add = pool[(v + k) % pool.length];
+      const candidate = text + ' ' + add;
+      if (bytes(candidate) <= maxB) {
+        text = candidate;
+      } else {
+        const remain = maxB - bytes(text) - 1;
+        if (remain >= 70) {
+          const shortAdd = trimToByteLimit(add, remain);
+          if (bytes(text + ' ' + shortAdd) <= maxB) {
+            text = text + ' ' + shortAdd;
+          }
+        }
+        break;
+      }
+    }
+    return trimToByteLimit(text, maxB);
+  }
+
+  function padRecordToNearLimit(text, chosenItems, tierGroup, r, maxB) {
+    let out = stripStdCodes(String(text || '').replace(/\s+/g, ' ').trim());
+    if (bytes(out) > maxB) return trimToByteLimit(out, maxB);
+    const targetFloor = maxB - 55; // 1500B 기준 약 1445B 이상 목표
+    if (bytes(out) >= targetFloor) return out;
+
+    const actList = chosenItems
+      .map(c => String(c.item.act || '').trim().split(/[,.\n]/)[0].replace(/(?:하기|해보기|수행하기)$/, '').trim().slice(0, 24))
+      .filter(Boolean);
+    const actRef = actList[r % Math.max(1, actList.length)] || '탐구 과제';
+
+    const closingPools = [
+      [
+        `학기 중 진행된 ${actRef} 등 일련의 수행평가에서 피드백을 즉시 반영해 논리적 근거와 표현의 정밀도를 단계적으로 높이는 성장을 보임.`,
+        `수업 중 제시된 개념을 서로 다른 단원의 학습 내용과 연계해 재해석하고, 검증 기준을 스스로 수립해 산출물의 신뢰도를 확보함.`,
+        `탐구 과정에서 발견한 한계점을 별도로 기록하고 후속 활동에서 대안을 검증하며, 교과 개념의 적용 범위를 주도적으로 확장함.`
+      ],
+      [
+        `학기 중 진행된 ${actRef} 등 수업 과제에서 교사와 동료의 피드백을 충실히 반영해 설명의 명확성과 결과물의 완성도를 높임.`,
+        `학습한 핵심 개념을 과제 요구 사항과 대조해 점검하며, 수행 과정에서 발견한 오류를 스스로 수정해 나가는 성장을 보임.`,
+        `단계별 수행 절차를 차분히 확인하고 미흡한 근거를 보완하여 교과 성취기준에 부합하는 산출물을 안정적으로 완성함.`
+      ],
+      [
+        `초기에는 ${actRef} 등 과제의 절차를 적용하는 데 다소 어려움을 보였으나, 단계별 확인과 교사의 피드백을 반영해 기본 산출물을 완성함.`,
+        `수행 과정에서 막히는 부분을 질문하고 예시 자료와 대조하며 수정하는 과정을 거쳐 점차 스스로 과제를 마무리하는 변화를 보임.`,
+        `교과 개념의 기초 요소를 빠뜨리지 않고 결과물에 반영하려 노력하며, 중간 점검을 통해 부족한 부분을 꾸준히 보완함.`
+      ]
+    ];
+
+    const pool = closingPools[tierGroup] || closingPools[1];
+    for (let k = 0; k < pool.length && bytes(out) < targetFloor; k++) {
+      const add = pool[(r + k) % pool.length];
+      const next = out + ' ' + add;
+      if (bytes(next) <= maxB) {
+        out = next;
+      } else {
+        const remain = maxB - bytes(out) - 1;
+        if (remain >= 70) {
+          const shortAdd = trimToByteLimit(add, remain);
+          if (bytes(out + ' ' + shortAdd) <= maxB) {
+            out = out + ' ' + shortAdd;
+          }
+        }
+        break;
+      }
+    }
+    return trimToByteLimit(out, maxB);
+  }
+
+  function buildBalancedSubsets(list, studentCount, q, maxCount = 4) {
+    const total = list.length;
+    const count = Math.min(total, maxCount);
+    if (total <= count) {
+      return Array.from({ length: studentCount }, () =>
+        list.map((item, idx) => ({ item, origIdx: idx }))
+      );
+    }
+
+    // 조합 전체 생성 (조합 수가 매우 크면 앞쪽에 치우치지 않도록 전체 범위에서 균등 샘플링)
+    const rawCombos = [];
+    const cur = [];
+    function genCombos(start) {
+      if (rawCombos.length >= 6000) return;
+      if (cur.length === count) {
+        rawCombos.push(cur.slice());
+        return;
+      }
+      const need = count - cur.length;
+      for (let i = start; i <= total - need; i++) {
+        cur.push(i);
+        genCombos(i + 1);
+        cur.pop();
+        if (rawCombos.length >= 6000) return;
+      }
+    }
+    genCombos(0);
+
+    const allCombos = rawCombos.length <= 2000
+      ? rawCombos
+      : Array.from({ length: 2000 }, (_, i) => rawCombos[Math.floor(i * rawCombos.length / 2000)]);
+
+    // 각 조합의 위치 분산(앞·중·뒤 균형 및 연속 뭉침 방지) 기본 비용 사전 계산
+    const midIndex = (total - 1) / 2;
+    const maxSpan = total - 1;
+    const spreadCosts = allCombos.map(combo => {
+      let adjCount = 0;
+      let runLen = 1;
+      let runPenalty = 0;
+      let sum = combo[0];
+      for (let k = 1; k < count; k++) {
+        sum += combo[k];
+        if (combo[k] === combo[k - 1] + 1) {
+          adjCount++;
+          runLen++;
+          if (runLen >= 3) runPenalty += (runLen - 2) * 35; // 3개 이상 연속 뭉침 강력 억제
+        } else {
+          runLen = 1;
+        }
+      }
+      const span = combo[count - 1] - combo[0];
+      const avg = sum / count;
+      const idealGap = (total - 1) / Math.max(1, count - 1);
+      let gapDev = 0;
+      for (let k = 1; k < count; k++) {
+        const gap = combo[k] - combo[k - 1];
+        gapDev += Math.abs(gap - idealGap);
+      }
+      // 앞쪽/뒤쪽 한쪽으로 몰리거나 연속 배치될수록 비용 증가
+      return (
+        (maxSpan - span) * 28 +
+        Math.abs(avg - midIndex) * 32 +
+        adjCount * 16 +
+        runPenalty +
+        gapDev * 6
+      );
+    });
+
+    const globalCount = Array(total).fill(0);
+    const tierCount = [Array(total).fill(0), Array(total).fill(0), Array(total).fill(0)];
+    const itemLastUsed = Array(total).fill(-100);
+    const subsetGlobalCount = new Map();
+    const subsetTierCount = [new Map(), new Map(), new Map()];
+    const subsetLastUsed = new Map();
+    const recentSets = []; // 직전 최대 4명의 선택 Set 기록
+    const assignments = [];
+
+    for (let r = 0; r < studentCount; r++) {
+      const tier = r < q[0] ? 0 : r < q[0] + q[1] ? 1 : 2;
+      let bestCombo = allCombos[0];
+      let bestCost = Infinity;
+
+      for (let cIdx = 0; cIdx < allCombos.length; cIdx++) {
+        const combo = allCombos[cIdx];
+        const key = combo.join(',');
+
+        // 1. 동일한 조합 자체의 반복 강력 억제
+        const sGlobal = subsetGlobalCount.get(key) || 0;
+        const sTier = subsetTierCount[tier].get(key) || 0;
+        const sDist = r - (subsetLastUsed.get(key) ?? -100);
+        let cost = sGlobal * 4000 + sTier * 3000;
+        if (sDist <= 6) {
+          cost += Math.round(20000 / Math.max(1, sDist));
+        }
+
+        // 2. 직전 1~4순위 학생들과의 겹침(교집합) 분산
+        const overlapWeights = [55, 40, 22, 10];
+        for (let back = 0; back < recentSets.length; back++) {
+          const prevSet = recentSets[recentSets.length - 1 - back];
+          let ov = 0;
+          for (let k = 0; k < count; k++) {
+            if (prevSet.has(combo[k])) ov++;
+          }
+          cost += ov * ov * (overlapWeights[back] || 8);
+          if (back === 0 && ov === count) cost += 50000;
+        }
+
+        // 3. 성취기준별 전체·등급권 누적 횟수 균형
+        let itemBalanceCost = 0;
+        let recencyCost = 0;
+        for (let k = 0; k < count; k++) {
+          const idx = combo[k];
+          const gNext = globalCount[idx] + 1;
+          const tNext = tierCount[tier][idx] + 1;
+          itemBalanceCost += gNext * gNext * 20 + tNext * tNext * 45;
+          const d = r - itemLastUsed[idx];
+          if (d === 1) recencyCost += 18;
+          else if (d === 2) recencyCost += 7;
+        }
+        cost += itemBalanceCost + recencyCost;
+
+        // 4. 한 학생 내 앞·중·뒤 위치 균등 분산 (연속 뭉침 방지)
+        cost += spreadCosts[cIdx];
+
+        // 5. 동점 조합 간 다양한 순서 분산을 위한 결정적 미세 분산값
+        cost += ((((cIdx + 7) * 17 + (r + 3) * 31 + tier * 13) % 97) * 0.01);
+
+        if (cost < bestCost) {
+          bestCost = cost;
+          bestCombo = combo;
+        }
+      }
+
+      const bestKey = bestCombo.join(',');
+      subsetGlobalCount.set(bestKey, (subsetGlobalCount.get(bestKey) || 0) + 1);
+      subsetTierCount[tier].set(bestKey, (subsetTierCount[tier].get(bestKey) || 0) + 1);
+      subsetLastUsed.set(bestKey, r);
+
+      bestCombo.forEach(idx => {
+        globalCount[idx]++;
+        tierCount[tier][idx]++;
+        itemLastUsed[idx] = r;
+      });
+      recentSets.push(new Set(bestCombo));
+      if (recentSets.length > 4) recentSets.shift();
+
+      assignments.push(bestCombo.map(idx => ({ item: list[idx], origIdx: idx })));
+    }
+
+    return assignments;
+  }
+
+  const leadingConnectorRe = /^(?:아울러|더불어|이와\s*함께|또한|나아가|이어서|뿐만\s*아니라|게다가)\s+/;
+
+  function sanitizeFirstSentence(text) {
+    return String(text || '').trim().replace(leadingConnectorRe, '');
+  }
+
+  function diversifySentence(sentence, r, j, usedSentences) {
+    let s = sentence.trim();
+    if (j === 0) {
+      s = sanitizeFirstSentence(s);
+    }
+    const phraseSwaps = [
+      [/바탕으로/g, ['바탕으로', '토대로', '기반으로', '근거로']],
+      [/적합한/g, ['적합한', '알맞은', '효과적인', '타당한']],
+      [/분석함\./g, ['분석함.', '파악함.', '고찰함.', '탐구함.']],
+      [/설명함\./g, ['설명함.', '서술함.', '제시함.', '표현함.']],
+      [/정리함\./g, ['정리함.', '요약함.', '체계화함.', '구체화함.']],
+      [/확인함\./g, ['확인함.', '점검함.', '검증함.', '살펴봄.']],
+      [/비교함\./g, ['비교함.', '대조함.', '검토함.', '판단함.']],
+      [/제안함\./g, ['제안함.', '모색함.', '도출함.', '구상함.']],
+      [/적용함\./g, ['적용함.', '활용함.', '구현함.', '반영함.']]
+    ];
+    for (const [regex, variants] of phraseSwaps) {
+      if (regex.test(s)) {
+        s = s.replace(regex, variants[(r + j) % variants.length]);
+      }
+    }
+    if (j > 0 && usedSentences.has(s)) {
+      const connectors = ['아울러 ', '더불어 ', '이와 함께 ', '또한 '];
+      const prefix = connectors[(r + j) % connectors.length];
+      if (!leadingConnectorRe.test(s)) {
+        s = prefix + s;
+      }
+    }
+    if (j === 0) {
+      s = sanitizeFirstSentence(s);
+    }
+    usedSentences.add(s);
+    return s;
+  }
+
+  function pattern(r, q, m) {
+    const g = r < q[0] ? 0 : r < q[0] + q[1] ? 1 : 2;
+    if (g === 1) return Array(m).fill(1);
+    const size = q[g], pos = g === 0 ? r : r - q[0] - q[1];
+    let k = size <= 1 ? 0 : Math.round(m * (g === 0 ? pos : size - 1 - pos) / size);
+    k = Math.min(m - 1, k);
+    return g === 0 ? [...Array(m - k).fill(0), ...Array(k).fill(1)] : [...Array(k).fill(1), ...Array(m - k).fill(2)];
+  }
+
+  async function combineStatements(skipConfirm = false) {
+    const q = counts(), s = items.filter(x => x.on);
+    if (!q || !s.length || s.some(x => x.s.length !== 6 || x.s.some(v => !v.trim()))) {
+      await showAlert('설정 및 진술문을 확인하세요.');
+      return false;
+    }
+    if (!skipConfirm && rows.length && !(await showConfirm('기존 학생별 기록을 다시 생성할까요?'))) return true;
+    const maxB = limit();
+    const targetPerStudent = perStudentCount();
+    const usedSentences = new Set();
+    activeCriteria = s.map(x => ({ t: x.t, short: shortCriterionCode(x.t) }));
+    const totalStudents = Number($('n').value);
+    const allSubsets = buildBalancedSubsets(s, totalStudents, q, targetPerStudent);
+
+    rows = Array.from({ length: totalStudents }, (_, r) => {
+      const chosen = allSubsets[r];
+      const p = pattern(r, q, chosen.length);
+      const selectedParts = [];
+      const selectedLevels = [];
+      const matrix = Array(s.length).fill('');
+      const tierGroup = r < q[0] ? 0 : r < q[0] + q[1] ? 1 : 2;
+
+      for (let j = 0; j < chosen.length; j++) {
+        const g = p[j];
+        const subIdx = (r + chosen[j].origIdx) % 2;
+        const levelIdx = g * 2 + subIdx;
+        const levelLabel = levels[levelIdx];
+        const rawText = stripStdCodes(chosen[j].item.s[levelIdx].trim());
+        const varied = diversifySentence(rawText, r, j, usedSentences);
+        const candidateText = [...selectedParts, varied].join(' ');
+        if (bytes(candidateText) <= maxB || selectedParts.length === 0) {
+          selectedParts.push(varied);
+          selectedLevels.push(levelLabel);
+          matrix[chosen[j].origIdx] = levelLabel;
+        } else {
+          const remain = maxB - bytes(selectedParts.join(' ')) - 1;
+          if (remain >= 90) {
+            const fitted = trimToByteLimit(varied, remain);
+            if (bytes([...selectedParts, fitted].join(' ')) <= maxB) {
+              selectedParts.push(fitted);
+              selectedLevels.push(levelLabel);
+              matrix[chosen[j].origIdx] = levelLabel;
+            }
+          }
+          break;
+        }
+      }
+
+      const combinedRaw = selectedParts.join(' ');
+      const finalText = padRecordToNearLimit(combinedRaw, chosen, tierGroup, r, maxB);
+
+      return {
+        rank: r + 1,
+        p: selectedLevels.join('·'),
+        matrix,
+        text: finalText,
+        refined: false,
+        spellChecked: false
+      };
+    });
+    finishStepState = { diversified: false, refined: false, spellChecked: false };
+    updateFinishFlowUI();
+    renderRows();
+    return true;
+  }
+
+  function renderRows() {
+    const head = $('resultsHead');
+    const b = $('results');
+    head.replaceChildren();
+    b.replaceChildren();
+
+    const cols = activeCriteria.length
+      ? activeCriteria
+      : items.filter(x => x.on).map(x => ({ t: x.t, short: shortCriterionCode(x.t) }));
+
+    const tr1 = node('tr', '', head);
+    const thRank = node('th', '순위', tr1);
+    thRank.className = 'rankCol';
+    thRank.style.width = '56px';
+    thRank.style.minWidth = '56px';
+    thRank.style.textAlign = 'center';
+
+    if (cols.length > 0) {
+      thRank.rowSpan = 2;
+      const thGroup = node('th', `반영 조합 (선택 ${cols.length}개 성취기준 중 최대 ${perStudentCount()}개 반영)`, tr1);
+      thGroup.colSpan = cols.length;
+      thGroup.className = 'matrixGroupTh';
+
+      const thText = node('th', '교과세특 (직접 수정 가능)', tr1);
+      thText.rowSpan = 2;
+      thText.style.minWidth = '380px';
+      thText.style.width = '420px';
+
+      const thByte = node('th', '글자 / 바이트', tr1);
+      thByte.rowSpan = 2;
+      thByte.style.minWidth = '125px';
+      thByte.style.width = '125px';
+
+      const tr2 = node('tr', '', head);
+      cols.forEach(c => {
+        const thSub = node('th', c.short, tr2);
+        thSub.className = 'matrixSubTh';
+        thSub.title = c.t;
+      });
+    } else {
+      const thComb = node('th', '반영 조합', tr1);
+      thComb.style.width = '135px';
+      const thText = node('th', '교과세특 (직접 수정 가능)', tr1);
+      thText.style.minWidth = '380px';
+      const thByte = node('th', '글자 / 바이트', tr1);
+      thByte.style.minWidth = '125px';
+      thByte.style.width = '125px';
+    }
+
+    rows.forEach(x => {
+      const tr = node('tr', '', b);
+      const tdRank = node('td', x.rank, tr);
+      tdRank.className = 'rankCol';
+      tdRank.style.textAlign = 'center';
+      tdRank.style.fontWeight = '700';
+
+      if (cols.length > 0) {
+        const mat = Array.isArray(x.matrix) ? x.matrix : Array(cols.length).fill('');
+        for (let idx = 0; idx < cols.length; idx++) {
+          const tdMat = node('td', '', tr);
+          tdMat.className = 'matrixCell';
+          const val = mat[idx] || '';
+          if (val) {
+            const badge = node('span', val, tdMat);
+            const tier = val.startsWith('상') ? 'lvl-high' : val.startsWith('중') ? 'lvl-mid' : 'lvl-low';
+            badge.className = 'lvlBadge ' + tier;
+            tdMat.title = `${cols[idx].t} → ${val}`;
+          } else {
+            const dash = node('span', '·', tdMat);
+            dash.className = 'lvl-empty';
+            tdMat.title = `${cols[idx].t} (미반영)`;
+          }
+        }
+      } else {
+        node('td', x.p, tr);
+      }
+
+      const tdText = node('td', '', tr);
+      const t = node('textarea', '', tdText);
+      t.value = x.text;
+      const lintRow = node('div', '', tdText);
+      lintRow.className = 'lintBox';
+      const c = node('td', '', tr);
+      c.className = 'byteCell';
+      function autoGrow() {
+        t.style.height = 'auto';
+        t.style.height = Math.max(92, t.scrollHeight + 4) + 'px';
+      }
+      function update() {
+        c.textContent = `${len(x.text)}자 / ${bytes(x.text)}B`;
+        c.className = 'byteCell' + (bytes(x.text) > 1500 ? ' warn' : '');
+        renderLintBadges(lintRow, x.text);
+        autoGrow();
+      }
+      t.oninput = () => { x.text = t.value; update(); summary(); };
+      update();
+    });
+    summary();
+    requestAnimationFrame(() => {
+      b.querySelectorAll('textarea').forEach(ta => {
+        ta.style.height = 'auto';
+        ta.style.height = Math.max(92, ta.scrollHeight + 4) + 'px';
+      });
+      syncTableTopScroll();
+    });
+  }
+
+  function shortCriterionCode(t) {
+    const m = String(t || '').match(/^\[([^\]]+)\]/);
+    if (m) {
+      const parts = m[1].match(/\d{2}-\d{2}$/);
+      if (parts) return parts[0];
+      return m[1].slice(-7);
+    }
+    return stripStandardPrefix(t).replace(/\s+/g, '').slice(0, 6) || '기준';
+  }
+
+  function summary() {
+    const el = $('summary');
+    if (!el) return;
+    if (!rows.length) {
+      el.textContent = '생성된 학생별 세특이 없습니다.';
+      return;
+    }
+    const maxB = limit();
+    const totalB = rows.reduce((acc, r) => acc + bytes(r.text), 0);
+    const avgB = Math.round(totalB / rows.length);
+    const overCnt = rows.filter(r => bytes(r.text) > maxB).length;
+    const warnCnt = rows.filter(r => {
+      const l = lintSetuk(r.text);
+      return l.bans.length > 0 || l.vagues.length > 0;
+    }).length;
+    const overText = overCnt > 0 ? `${maxB}B 초과 ${overCnt}명` : `전원 ${maxB}B 이내`;
+    const warnText = warnCnt > 0 ? ` · 기재요령 주의 ${warnCnt}명` : ' · 기재요령 점검 통과';
+    el.textContent = `총 ${rows.length}명 · 평균 ${avgB}B · ${overText}${warnText}`;
+  }
+
+  let tableScrollBound = false;
+  function syncTableTopScroll() {
+    const wrap = $('tableWrap');
+    const topBar = $('tableTopScroll');
+    const topInner = $('tableTopScrollInner');
+    const hint = $('tableScrollHint');
+    if (!wrap || !topBar || !topInner) return;
+
+    const needsScroll = wrap.scrollWidth > wrap.clientWidth + 4;
+    topBar.hidden = !needsScroll;
+    if (hint) hint.hidden = !needsScroll;
+    if (needsScroll) {
+      topInner.style.width = wrap.scrollWidth + 'px';
+    }
+
+    if (!tableScrollBound) {
+      tableScrollBound = true;
+      let syncing = false;
+      topBar.addEventListener('scroll', () => {
+        if (syncing) return;
+        syncing = true;
+        wrap.scrollLeft = topBar.scrollLeft;
+        syncing = false;
+      });
+      wrap.addEventListener('scroll', () => {
+        if (syncing) return;
+        syncing = true;
+        topBar.scrollLeft = wrap.scrollLeft;
+        syncing = false;
+      });
+      window.addEventListener('resize', () => syncTableTopScroll());
+    }
+  }
+
+  async function unzipXlsxEntries(buffer) {
+    const bytesView = new Uint8Array(buffer);
+    const dv = new DataView(buffer);
+    let eocdOffset = -1;
+    for (let i = bytesView.length - 22; i >= Math.max(0, bytesView.length - 65558); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) {
+        eocdOffset = i;
+        break;
+      }
+    }
+    if (eocdOffset < 0) throw Error('올바른 엑셀(.xlsx) 파일이 아닙니다.');
+
+    const cdSize = dv.getUint32(eocdOffset + 12, true);
+    const cdOffset = dv.getUint32(eocdOffset + 16, true);
+    const dec = new TextDecoder();
+    const entries = new Map();
+    let ptr = cdOffset;
+
+    while (ptr < cdOffset + cdSize) {
+      if (dv.getUint32(ptr, true) !== 0x02014b50) break;
+      const method = dv.getUint16(ptr + 10, true);
+      const compSize = dv.getUint32(ptr + 20, true);
+      const nameLen = dv.getUint16(ptr + 28, true);
+      const extraLen = dv.getUint16(ptr + 30, true);
+      const commentLen = dv.getUint16(ptr + 32, true);
+      const localOffset = dv.getUint32(ptr + 42, true);
+      const name = dec.decode(bytesView.subarray(ptr + 46, ptr + 46 + nameLen));
+      ptr += 46 + nameLen + extraLen + commentLen;
+
+      if (!/^(xl\/sharedStrings\.xml|xl\/worksheets\/sheet1\.xml)$/i.test(name)) continue;
+      const lNameLen = dv.getUint16(localOffset + 26, true);
+      const lExtraLen = dv.getUint16(localOffset + 28, true);
+      const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+      const slice = bytesView.subarray(dataStart, dataStart + compSize);
+
+      if (method === 0) {
+        entries.set(name, dec.decode(slice));
+      } else if (method === 8) {
+        if (typeof DecompressionStream === 'undefined') {
+          throw Error('이 브라우저는 압축된 .xlsx 읽기를 지원하지 않습니다.');
+        }
+        const ds = new DecompressionStream('deflate-raw');
+        const stream = new Blob([slice]).stream().pipeThrough(ds);
+        const text = await new Response(stream).text();
+        entries.set(name, text);
+      }
+    }
+    return entries;
+  }
+
+  async function parseXlsxRows(buffer) {
+    const entries = await unzipXlsxEntries(buffer);
+    const sheetXml = entries.get('xl/worksheets/sheet1.xml');
+    if (!sheetXml) throw Error('엑셀 첫 번째 시트를 찾을 수 없습니다.');
+
+    const parser = new DOMParser();
+    const sharedStrings = [];
+    const ssXml = entries.get('xl/sharedStrings.xml');
+    if (ssXml) {
+      const ssDoc = parser.parseFromString(ssXml, 'application/xml');
+      ssDoc.querySelectorAll('si').forEach(si => {
+        const text = Array.from(si.querySelectorAll('t')).map(t => t.textContent || '').join('');
+        sharedStrings.push(text);
+      });
+    }
+
+    const doc = parser.parseFromString(sheetXml, 'application/xml');
+    const colToIdx = ref => {
+      const letters = String(ref || '').replace(/\d+/g, '');
+      let n = 0;
+      for (let i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
+      return Math.max(0, n - 1);
+    };
+
+    const out = [];
+    doc.querySelectorAll('sheetData > row').forEach(rowEl => {
+      const rowArr = [];
+      rowEl.querySelectorAll('c').forEach(c => {
+        const idx = colToIdx(c.getAttribute('r'));
+        const type = c.getAttribute('t');
+        let val = '';
+        if (type === 's') {
+          const sIdx = Number(c.querySelector('v')?.textContent || 0);
+          val = sharedStrings[sIdx] || '';
+        } else if (type === 'inlineStr') {
+          val = Array.from(c.querySelectorAll('t')).map(t => t.textContent || '').join('');
+        } else {
+          val = c.querySelector('v')?.textContent || '';
+        }
+        rowArr[idx] = String(val).trim();
+      });
+      if (rowArr.some(v => v && v.trim())) out.push(rowArr);
+    });
+    return out;
+  }
+
+  function readStandardsFromRows(sheetRows) {
+    if (!Array.isArray(sheetRows) || !sheetRows.length) {
+      throw Error('엑셀 시트에 데이터가 없습니다.');
+    }
+    const result = [];
+    sheetRows.forEach((r, idx) => {
+      const colA = String(r[0] || '').trim();
+      const colB = String(r[1] || '').trim();
+      if (idx === 0 && (/코드|번호|code/i.test(colA) || /성취기준|내용/i.test(colB))) return;
+      if (colA && colB) {
+        const cleanCode = colA.replace(/^\[|\]$/g, '').trim();
+        result.push(`[${cleanCode}] ${colB}`);
+      } else if (colA || colB) {
+        result.push(colA || colB);
+      }
+    });
+    if (!result.length) throw Error('등록할 성취기준 행이 없습니다.');
+    return result;
+  }
+
+  function crc32(buf) {
+    let crc = 0 ^ (-1);
+    for (let i = 0; i < buf.length; i++) {
+      let c = (crc ^ buf[i]) & 0xff;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+      crc = (crc >>> 8) ^ c;
+    }
+    return (crc ^ (-1)) >>> 0;
+  }
+
+  function colLetter(idx) {
+    let s = '', n = idx + 1;
+    while (n > 0) {
+      const m = (n - 1) % 26;
+      s = String.fromCharCode(65 + m) + s;
+      n = Math.floor((n - 1) / 26);
+    }
+    return s;
+  }
+
+  function escXml(v) {
+    return String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function buildXlsxBlob(sheetRows, sheetName = '교과세특') {
+    const enc = new TextEncoder();
+    const sheetXmlRows = sheetRows.map((r, rIdx) => {
+      const cells = r.map((val, cIdx) => {
+        const ref = colLetter(cIdx) + (rIdx + 1);
+        if (typeof val === 'number' && Number.isFinite(val)) {
+          return `<c r="${ref}" t="n"><v>${val}</v></c>`;
+        }
+        const safeStr = String(val ?? '').replace(/^[=+@-]/, "'$&");
+        return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escXml(safeStr)}</t></is></c>`;
+      }).join('');
+      return `<row r="${rIdx + 1}">${cells}</row>`;
+    }).join('');
+
+    const files = [
+      {
+        name: '[Content_Types].xml',
+        data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>')
+      },
+      {
+        name: '_rels/.rels',
+        data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>')
+      },
+      {
+        name: 'xl/workbook.xml',
+        data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${escXml(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`)
+      },
+      {
+        name: 'xl/_rels/workbook.xml.rels',
+        data: enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>')
+      },
+      {
+        name: 'xl/worksheets/sheet1.xml',
+        data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${sheetXmlRows}</sheetData></worksheet>`)
+      }
+    ];
+
+    const localChunks = [];
+    const centralChunks = [];
+    let offset = 0;
+
+    for (const f of files) {
+      const nameBytes = enc.encode(f.name);
+      const crc = crc32(f.data);
+      const size = f.data.length;
+
+      const localHeader = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(localHeader.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      localHeader.set(nameBytes, 30);
+
+      localChunks.push(localHeader, f.data);
+
+      const centralHeader = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(centralHeader.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      centralHeader.set(nameBytes, 46);
+
+      centralChunks.push(centralHeader);
+      offset += localHeader.length + size;
+    }
+
+    const centralSize = centralChunks.reduce((acc, c) => acc + c.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localChunks, ...centralChunks, eocd], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+  }
+
+  /* Gemini AI Integration */
+  function updateModeBadge() {
+    const isAI = $('aiMode').value === 'ai';
+    const hasKey = !!$('aiKey').value.trim();
+    const badge = $('modeBadge');
+    badge.classList.toggle('offline', !isAI);
+    if (isAI) {
+      $('modeBadgeText').textContent = hasKey
+        ? `Gemini AI 모드 (${$('aiModel').value.trim() || 'gemini-3.5-flash-lite'})`
+        : 'Gemini AI 모드 (API 키 미입력 · 클릭하여 설정)';
+    } else {
+      $('modeBadgeText').textContent = '오프라인 규칙 생성 모드';
+    }
+  }
+
+  function aiStatus(t) {
+    $('aiStatus').textContent = t;
+    $('aiProgress').textContent = t;
+    updateModeBadge();
+  }
+
+  function aiConfig() {
+    const key = $('aiKey').value.trim();
+    const model = $('aiModel').value.trim().replace(/^models\//, '');
+    if (!key) throw Error('설정에서 Gemini API 키를 입력하세요.');
+    if (!/^[a-zA-Z0-9._-]+$/.test(model)) throw Error('모델 이름을 확인하세요.');
+    return { key, model };
+  }
+
+  const apiBase = 'https://generativelanguage.googleapis.com/v1beta/';
+
+  function apiKey() {
+    const key = $('aiKey').value.replace(/[\s'"]+/g, '');
+    if (!key) throw Error('API 키를 입력하세요.');
+    if ($('aiKey').value !== key) $('aiKey').value = key;
+    return key;
+  }
+
+  async function apiRequest(path, body) {
+    const key = apiKey();
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 120000);
+    const url = new URL(apiBase + path);
+    url.searchParams.set('key', key);
+    const headers = body ? { 'Content-Type': 'application/json' } : {};
+    try {
+      let r;
+      try {
+        r = await fetch(url, {
+          method: body ? 'POST' : 'GET',
+          headers,
+          signal: ctrl.signal,
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          cache: 'no-store',
+          mode: 'cors',
+          ...(body ? { body: JSON.stringify(body) } : {})
+        });
+      } catch (e) {
+        if (e.name === 'AbortError') throw Error('요청 시간 초과 (120초).');
+        throw Error(
+          'Google API 연결 실패 (' +
+          (body ? '생성 POST' : '모델 조회 GET') + ', ' +
+          location.protocol + '). ' +
+          (navigator.onLine === false ? '인터넷 연결이 끊겨 있습니다. ' : '') +
+          '모델 조회 실패 시 모델 ID를 직접 입력하여 연결 테스트를 실행하세요. ' +
+          '브라우저 오류: ' + e.name
+        );
+      }
+      const raw = await r.text();
+      let d;
+      try { d = JSON.parse(raw); }
+      catch { throw Error('HTTP ' + r.status + ' — Google JSON 응답이 아닙니다. 네트워크 차단 페이지일 수 있습니다.'); }
+      if (!r.ok) {
+        const err = d.error || {};
+        throw Error('HTTP ' + r.status + ' ' + (err.status || '') + ' — ' + String(err.message || '요청 실패').split(key).join('[키 숨김]'));
+      }
+      return d;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function listModels() {
+    let all = [], token = '', seen = new Set();
+    do {
+      const d = await apiRequest('models?pageSize=100' + (token ? '&pageToken=' + encodeURIComponent(token) : ''));
+      all.push(...(d.models || []));
+      token = d.nextPageToken || '';
+      if (token && seen.has(token)) break;
+      seen.add(token);
+    } while (token);
+
+    const models = all.filter(m =>
+      m.supportedGenerationMethods?.includes('generateContent') &&
+      /^models\/gemini-/i.test(m.name) &&
+      !/(image|audio|tts|live|robotics|embedding)/i.test(m.name)
+    );
+    if (!models.length) throw Error('텍스트 생성용 Gemini 모델이 조회되지 않았습니다.');
+
+    const pick = $('aiPick'), old = $('aiModel').value;
+    pick.replaceChildren();
+    $('aiModels').replaceChildren();
+    for (const m of models) {
+      const name = m.name.replace(/^models\//, '');
+      pick.add(new Option(m.displayName + ' (' + name + ')', name));
+      const opt = document.createElement('option');
+      opt.value = name;
+      $('aiModels').append(opt);
+    }
+    const names = models.map(m => m.name.replace(/^models\//, ''));
+    pick.value = names.includes(old)
+      ? old
+      : (names.find(n => /3\.5.*flash-lite/i.test(n)) || names.find(n => /flash-lite/i.test(n)) || names.find(n => /flash/i.test(n)) || names[0]);
+    $('aiModel').value = pick.value;
+    aiStatus('API 키 인증 성공 · 모델 ' + models.length + '개 조회. 선택 모델 연결 테스트를 실행하세요.');
+  }
+
+  async function gemini(prompt, json = true) {
+    const { model } = aiConfig();
+    const d = await apiRequest('models/' + encodeURIComponent(model) + ':generateContent', {
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      ...(json ? { generationConfig: { responseMimeType: 'application/json', maxOutputTokens: 8192 } } : {})
+    });
+    const text = d.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || '').join('');
+    if (!text) throw Error('AI 응답 없음: ' + (d.candidates?.[0]?.finishReason || d.promptFeedback?.blockReason || '원인 미상'));
+    return text;
+  }
+
+  function extractStdCode(text) {
+    const m = String(text || '').match(/^\[([^\]]+)\]/);
+    return m ? m[1].replace(/\s+/g, '') : '';
+  }
+
+  async function verifyStandardsWithAI(silent = false) {
+    const subjectName = $('subject').value.trim();
+    if (!subjectName) return;
+    if ($('aiMode').value !== 'ai' || !$('aiKey').value.trim()) {
+      if (!silent) {
+        await showAlert('AI 성취기준 교차검증을 사용하려면 설정(⚙) 또는 시작 화면에서 Gemini API 키를 입력하고 "Gemini AI" 모드를 선택하세요.');
+        openModal($('uiDialog'));
+      }
+      return;
+    }
+    const targetKey = libraryKey();
+    if (silent && verifiedKeys.has(targetKey)) return;
+    if (verifyBusy || aiBusy) return;
+
+    verifyBusy = true;
+    const schoolVal = $('school').value;
+    const clusterVal = schoolVal === '특성화고·마이스터고' ? $('cluster').value : '';
+    const statusEl = $('aiVerifyStatus');
+    const setVerifyMsg = msg => {
+      if (statusEl) statusEl.textContent = msg;
+      $('aiProgress').textContent = msg;
+    };
+
+    try {
+      setVerifyMsg(`🔍 [${subjectName}] Gemini AI로 2022 개정 성취기준 교차검증 중…`);
+      const existingList = items.map(x => ({ area: x.area || '', text: x.t }));
+      const prompt = `당신은 대한민국 2022 개정 교육과정(국가교육과정정보센터 NCIC 고시 원문 기준) 전문가다.
+아래 대상 과목의 공식 성취기준을 **요약하거나 생략하지 말고 단 하나도 빠짐없이 전체 목록**으로 검증·보완하라.
+- 학교급: ${schoolVal}${clusterVal ? `\n- 계열(교과군): ${clusterVal}` : ''}
+- 과목명: ${subjectName}
+- 현재 내장 DB 성취기준(${existingList.length}개):
+${JSON.stringify(existingList)}
+
+[필수 지침]
+1. 현재 내장 DB에 누락되었거나 요약·통합되어 빠진 공식 성취기준이 있다면 모두 개별 성취기준 원문으로 복원하여 포함하라.
+2. 기존 DB에 이미 정확히 들어있는 성취기준은 코드와 원문을 유지하되, 원문이 요약되어 있다면 공식 고시 원문에 가깝게 완전한 문장으로 보완하라.
+3. 모든 항목은 반드시 공식 성취기준 코드(예: "12정01-01", "10공수1-01-01", "9수01-01")와 영역명, 완전한 성취기준 문장을 포함해야 한다.
+4. JSON 배열만 반환하라: [{"area":"영역명","code":"성취기준코드(대괄호 제외)","text":"성취기준 원문(코드 제외)"}]`;
+
+      const raw = await gemini(prompt, true);
+      if (targetKey !== libraryKey()) return;
+
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed) || !parsed.length) {
+        throw Error('AI 성취기준 응답 형식이 올바르지 않습니다.');
+      }
+
+      const byCode = new Map();
+      items.forEach((x, idx) => {
+        const c = extractStdCode(x.t);
+        if (c) byCode.set(c, idx);
+      });
+
+      let addedCount = 0;
+      let expandedCount = 0;
+
+      for (const entry of parsed) {
+        if (!entry || typeof entry.code !== 'string' || typeof entry.text !== 'string') continue;
+        const cleanCode = entry.code.replace(/^\[|\]$/g, '').replace(/\s+/g, '');
+        const cleanText = entry.text.replace(/^\[[^\]]+\]\s*/, '').replace(/\s+/g, ' ').trim();
+        const area = typeof entry.area === 'string' && entry.area.trim() ? entry.area.trim() : 'AI 검증 보완';
+        if (!cleanCode || !cleanText) continue;
+        const formatted = `[${cleanCode}] ${cleanText}`;
+
+        if (byCode.has(cleanCode)) {
+          const idx = byCode.get(cleanCode);
+          const cur = items[idx];
+          if (formatted.length > cur.t.length + 12) {
+            cur.t = formatted;
+            if (!cur.area && area) cur.area = area;
+            expandedCount++;
+          }
+        } else {
+          items.push({
+            t: formatted,
+            area,
+            custom: false,
+            on: false,
+            act: '',
+            s: []
+          });
+          byCode.set(cleanCode, items.length - 1);
+          addedCount++;
+        }
+      }
+
+      verifiedKeys.add(targetKey);
+      if (addedCount > 0 || expandedCount > 0) {
+        saveCriteria();
+        render();
+      }
+
+      const summaryMsg = addedCount > 0 || expandedCount > 0
+        ? `✓ AI 검증 완료: 누락 ${addedCount}개 추가 · ${expandedCount}개 원문 보완 (총 ${items.length}개)`
+        : `✓ AI 검증 완료: 전체 성취기준 ${items.length}개 누락 없음 확인`;
+      setVerifyMsg(summaryMsg);
+      setTimeout(() => { if (!aiBusy && !verifyBusy) $('aiProgress').textContent = ''; }, 4500);
+    } catch (e) {
+      const errMsg = `AI 성취기준 검증 실패: ${e.message}`;
+      if (statusEl) statusEl.textContent = errMsg;
+      if (!silent) {
+        await showAlert(errMsg);
+      } else {
+        $('aiProgress').textContent = '';
+      }
+    } finally {
+      verifyBusy = false;
+    }
+  }
+
+  async function aiLock(fn) {
+    if (aiBusy) return;
+    aiBusy = true;
+    const lockIds = ['make', 'regenAll', 'combine', 'refineAI', 'spellCheck', 'aiList', 'aiTest', 'aiVerifyBtn'];
+    lockIds.forEach(id => { if ($(id)) $(id).disabled = true; });
+    try {
+      await fn();
+    } catch (e) {
+      aiStatus('오류: ' + e.message);
+      await showAlert(e.message);
+    } finally {
+      aiBusy = false;
+      lockIds.forEach(id => { if ($(id)) $(id).disabled = false; });
+    }
+  }
+
+  async function aiDraft(x, different = false) {
+    const { count, minB, maxB, minChars, targetChars } = stmtByteBudget();
+    if ($('aiMode').value === 'offline') {
+      if (different) x.variant = (Number(x.variant) || 0) + 1;
+      const s = candidates(x);
+      return { s, tags: x.tags || [] };
+    }
+
+    const subj = $('subject').value.trim();
+    const schoolVal = $('school').value;
+    const clusterVal = schoolVal === '특성화고·마이스터고' ? ` (${$('cluster').value} 계열)` : '';
+    const cleanStd = stripStandardPrefix(x.t);
+    const prevTags = Array.isArray(x.tags) && x.tags.length ? x.tags.join(', ') : '';
+    const diffNote = different
+      ? `\n[재생성 요청] 직전에 사용한 평가 관점(${prevTags || '기존 관점'})과 표현을 피하고, 완전히 새로운 역량·관점 조합으로 작성하라.`
+      : '';
+
+    const prompt = `당신은 2026학년도 학교생활기록부 기재요령에 정통한 ${schoolVal}${clusterVal} 「${subj}」 교과 담당 교사다.
+아래 성취기준과 실제 학습활동을 바탕으로 6개 수준(상1, 상2, 중1, 중2, 하1, 하2)의 교과세특 후보 진술문을 작성하라.
+- 성취기준 내용: ${cleanStd}
+- 학습활동: ${x.act.trim()}
+- 학생당 성취기준 반영 개수: ${count}개 (개당 목표 분량: 한글 약 ${minChars}~${targetChars}자, 나이스 기준 ${minB}~${maxB}바이트 이내 엄수)${diffNote}
+
+[2026 교과세특 4대 핵심 작성 원칙]
+1. 단순 활동 나열이나 추상적 평가("우수함", "뛰어남", "탁월함", "적극적으로 참여함", "협동심이 뛰어남")를 절대 사용하지 말 것.
+2. 모든 진술문에 ① 관찰 근거(수업·수행평가 맥락) → ② 학생의 구체적 행동 → ③ 성취 특성(교과 개념·기능 적용) → ④ 변화와 성장(피드백 반영·오류 수정·과정 중심)이 자연스럽게 드러나도록 작성할 것.
+3. 특히 하1·하2 수준도 부족함을 단정하거나 부정적으로 평가하지 말고, 초기의 어려움을 단계별 확인·질문·교사 피드백 반영을 통해 극복하고 기본 과제를 완성해 나가는 성장 과정으로 서술할 것.
+4. 기재 제한 항목(교내외 대회·수상, 방과후학교, K-MOOC/MOOC, 소논문·R&E 실적, 창체 영역 중복 기재)은 절대 포함하지 말 것.
+5. 진술문 본문에 성취기준 코드(예: [10한사1-01-01], [12정01-01], 2.1.2. 등)나 불필요한 과목명("한국사1 수업에서" 등)을 절대 포함하지 말 것.
+6. 명사형 종결(~함., ~보임., ~제시함. 등)을 사용하고, 맨 첫 문장은 "더불어·아울러·또한·이와 함께" 등 접속어로 시작하지 말 것.
+7. 6개 수준은 서로 다른 세부 평가 관점(예: 개념 분석, 문제 해결, 자료 검증, 협업·소통, 과정 성찰 등)이 드러나도록 다양하게 구성할 것.
+
+반드시 아래 JSON 형식만 반환하라:
+{"tags":["상1관점","상2관점","중1관점","중2관점","하1관점","하2관점"],"statements":["상1진술문","상2진술문","중1진술문","중2진술문","하1진술문","하2진술문"]}`;
+
+    const raw = await gemini(prompt, true);
+    const parsed = JSON.parse(raw);
+    const arr = Array.isArray(parsed)
+      ? parsed
+      : Array.isArray(parsed?.statements)
+        ? parsed.statements
+        : null;
+    if (!arr || arr.length !== 6 || arr.some(v => typeof v !== 'string' || !v.trim())) {
+      throw Error('AI 진술문 응답이 6개 수준 형식이 아닙니다.');
+    }
+    const tags = Array.isArray(parsed?.tags) && parsed.tags.length === 6
+      ? parsed.tags.map(t => String(t || '').trim())
+      : levels.map((_, i) => ['심화 분석', '비판적 적용', '개념 적용', '과정 점검', '단계적 성장', '기초 완성'][i]);
+
+    const fitted = arr.map((st, idx) => {
+      const cleaned = sanitizeFirstSentence(stripStdCodes(st.replace(/\s+/g, ' ').trim()));
+      return expandStatementToBudget(cleaned, x, idx, minB, maxB);
+    });
+    return { s: fitted, tags };
+  }
+
+  async function generateAI() {
+    const sel = items.filter(x => x.on);
+    if (!sel.length) {
+      await showAlert('성취기준을 하나 이상 선택하세요.');
+      showStage(1, true);
+      return;
+    }
+    if (sel.some(x => !x.act.trim())) {
+      const ok = await showConfirm('학습활동이 비어 있는 성취기준이 있습니다.\n기본 추천 학습활동으로 자동 채운 뒤 수준별 진술문을 생성할까요?');
+      if (!ok) return;
+      sel.forEach((x, idx) => {
+        if (!x.act.trim()) {
+          const recs = recommendations(x);
+          x.act = (recs[3 + (idx % 3)] || recs[0]).text;
+        }
+      });
+      render();
+    }
+    if ($('aiMode').value === 'ai' && !$('aiKey').value.trim()) {
+      await showAlert('Gemini AI 모드에서는 API 키가 필요합니다.\n설정 창(⚙)에서 API 키를 입력하거나 생성 방식을 "오프라인 규칙 생성"으로 변경하세요.');
+      openModal($('uiDialog'));
+      return;
+    }
+
+    if (!sel.some(x => !x.s || x.s.length !== 6 || x.s.some(v => !String(v || '').trim()))) {
+      showStage(3, true);
+      return;
+    }
+
+    await aiLock(async () => {
+      while (true) {
+        const pending = sel.filter(x => !x.s || x.s.length !== 6 || x.s.some(v => !String(v || '').trim()));
+        if (!pending.length) break;
+        try {
+          const alreadyDone = sel.length - pending.length;
+          for (let i = 0; i < pending.length; i++) {
+            const x = pending[i];
+            aiStatus(`수준별 진술문 생성 중 (${alreadyDone + i + 1}/${sel.length})`);
+            Object.assign(x, await aiDraft(x, false));
+            invalidate(3);
+          }
+          render();
+          showStage(3, true);
+          aiStatus('수준별 진술문 생성 완료');
+          setTimeout(() => { if (!aiBusy) $('aiProgress').textContent = ''; }, 3500);
+          break;
+        } catch (e) {
+          render();
+          const doneCount = sel.filter(x => x.s && x.s.length === 6 && x.s.every(v => String(v || '').trim())).length;
+          const remainCount = sel.length - doneCount;
+          if (doneCount === 0 && /HTTP 401|API key not valid/i.test(e.message || '')) {
+            throw e;
+          }
+          aiStatus(`진술문 생성 일시 중단 (${doneCount}/${sel.length}개 완료)`);
+          const guide = doneCount > 0
+            ? `일시적인 응답 지연으로 진술문 생성이 잠시 중단되었습니다.\n(현재 ${doneCount}/${sel.length}개 완료 · 남은 ${remainCount}개)\n\n아래 [이어서 진행하기]를 누르면 완료된 항목 이후부터 바로 계속 생성합니다.`
+            : `일시적인 응답 지연으로 진술문 생성이 잠시 중단되었습니다.\n\n아래 [이어서 진행하기]를 눌러 다시 시도하세요.`;
+          const resume = await showResumeConfirm(guide);
+          if (!resume) return;
+        }
+      }
+    });
+  }
+
+  async function regenerateAI(x) {
+    if (!x.act.trim()) {
+      await showAlert('학습활동을 먼저 입력하세요.');
+      return;
+    }
+    if ($('aiMode').value === 'ai' && !$('aiKey').value.trim()) {
+      await showAlert('Gemini AI 모드에서는 API 키가 필요합니다.\n설정 창(⚙)에서 API 키를 입력하거나 생성 방식을 "오프라인 규칙 생성"으로 변경하세요.');
+      openModal($('uiDialog'));
+      return;
+    }
+    await aiLock(async () => {
+      while (true) {
+        try {
+          aiStatus('다른 역량 조합으로 진술문 재생성 중…');
+          Object.assign(x, await aiDraft(x, true));
+          invalidate(3);
+          render();
+          aiStatus('진술문 재생성 완료');
+          setTimeout(() => { if (!aiBusy) $('aiProgress').textContent = ''; }, 3000);
+          break;
+        } catch (e) {
+          if (/HTTP 401|API key not valid/i.test(e.message || '')) throw e;
+          aiStatus('재생성 일시 중단');
+          const resume = await showResumeConfirm('일시적인 응답 지연으로 재생성이 잠시 중단되었습니다.\n\n아래 [이어서 진행하기]를 눌러 다시 시도하세요.');
+          if (!resume) return;
+        }
+      }
+    });
+  }
+
+  async function regenerateAllAI() {
+    const sel = items.filter(x => x.on);
+    if (!sel.length) {
+      await showAlert('선택된 성취기준이 없습니다.');
+      return;
+    }
+    if ($('aiMode').value === 'ai' && !$('aiKey').value.trim()) {
+      await showAlert('Gemini AI 모드에서는 API 키가 필요합니다.\n설정 창(⚙)에서 API 키를 입력하거나 생성 방식을 "오프라인 규칙 생성"으로 변경하세요.');
+      openModal($('uiDialog'));
+      return;
+    }
+
+    if (!sel.some(x => !x._regenDone)) {
+      if (!(await showConfirm(`선택된 ${sel.length}개 성취기준의 진술문을 모두 다른 역량 조합으로 다시 생성할까요?`))) return;
+      sel.forEach(x => { x._regenDone = false; });
+    }
+
+    await aiLock(async () => {
+      while (true) {
+        const pending = sel.filter(x => !x._regenDone);
+        if (!pending.length) break;
+        try {
+          const alreadyDone = sel.length - pending.length;
+          for (let i = 0; i < pending.length; i++) {
+            const x = pending[i];
+            aiStatus(`전체 다른 역량 조합 생성 중 (${alreadyDone + i + 1}/${sel.length})`);
+            Object.assign(x, await aiDraft(x, true));
+            x._regenDone = true;
+            invalidate(3);
+          }
+          sel.forEach(x => { delete x._regenDone; });
+          render();
+          aiStatus('전체 진술문 재생성 완료');
+          setTimeout(() => { if (!aiBusy) $('aiProgress').textContent = ''; }, 3500);
+          break;
+        } catch (e) {
+          render();
+          const doneCount = sel.filter(x => x._regenDone).length;
+          const remainCount = sel.length - doneCount;
+          if (doneCount === 0 && /HTTP 401|API key not valid/i.test(e.message || '')) throw e;
+          aiStatus(`전체 재생성 일시 중단 (${doneCount}/${sel.length}개 완료)`);
+          const guide = doneCount > 0
+            ? `일시적인 응답 지연으로 전체 재생성이 잠시 중단되었습니다.\n(현재 ${doneCount}/${sel.length}개 완료 · 남은 ${remainCount}개)\n\n아래 [이어서 진행하기]를 누르면 완료된 항목 이후부터 바로 계속 생성합니다.`
+            : `일시적인 응답 지연으로 전체 재생성이 잠시 중단되었습니다.\n\n아래 [이어서 진행하기]를 눌러 다시 시도하세요.`;
+          const resume = await showResumeConfirm(guide);
+          if (!resume) return;
+        }
+      }
+    });
+  }
+
+  function offlineSpellFix(text) {
+    let s = stripStdCodes(String(text || ''));
+    s = s.replace(/\s+/g, ' ').trim();
+    s = sanitizeFirstSentence(s);
+    const rules = [
+      [/\s+([.,])/g, '$1'],
+      [/\.{2,}/g, '.'],
+      [/([가-힣])\.([가-힣])/g, '$1. $2'],
+      [/할수\s*있/g, '할 수 있'],
+      [/할수\s*없/g, '할 수 없'],
+      [/될수\s*있/g, '될 수 있'],
+      [/안되/g, '안 되'],
+      [/으로서\s+역할/g, '으로서의 역할'],
+      [/바탕으론/g, '바탕으로'],
+      [/통해\s+통해/g, '통해'],
+      [/위해\s+위해/g, '위해'],
+      [/함\s+$/g, '함.'],
+      [/임\s+$/g, '임.'],
+      [/음\s+$/g, '음.']
+    ];
+    for (const [re, rep] of rules) s = s.replace(re, rep);
+    if (s && !/[.!?]$/.test(s)) s += '.';
+    return s;
+  }
+
+  /* Stepper & Navigation Events */
+  stepBtns.forEach((btn, idx) => {
+    btn.onclick = async () => {
+      if (idx === stage) return;
+      if (idx === 0) { showStage(0, true); return; }
+      if (idx === 1) { showStage(1, true); return; }
+      if (!items.some(x => x.on)) {
+        await showAlert('성취기준을 하나 이상 선택하세요.');
+        showStage(1, true);
+        return;
+      }
+      if (idx === 2) {
+        showStage(2, true);
+        return;
+      }
+      if (idx === 3) {
+        await generateAI();
+        return;
+      }
+      if (idx === 4) {
+        if (!rows.length) {
+          const ok = await combineStatements(true);
+          if (!ok) return;
+        }
+        showStage(4, true);
+      }
+    };
+  });
+
+  document.querySelectorAll('[data-prev]').forEach(btn => {
+    btn.onclick = () => showStage(Number(btn.dataset.prev), true);
+  });
+
+  /* STEP 01 Events */
+  const ratioIds = ['a', 'b', 'c'];
+  let ratioHistory = ['a', 'b'];
+
+  function autoFillRemainingRatio(changedId) {
+    ratioHistory = [changedId, ...ratioHistory.filter(id => id !== changedId)].slice(0, 2);
+    if (ratioHistory.length < 2) return;
+    const otherId = ratioIds.find(id => !ratioHistory.includes(id));
+    if (!otherId) return;
+    const v1 = Number($(ratioHistory[0]).value);
+    const v2 = Number($(ratioHistory[1]).value);
+    if (Number.isFinite(v1) && Number.isFinite(v2) && $(ratioHistory[0]).value !== '' && $(ratioHistory[1]).value !== '') {
+      const rem = 100 - v1 - v2;
+      if (rem >= 0 && rem <= 100) {
+        $(otherId).value = rem;
+      }
+    }
+  }
+
+  ratioIds.forEach(id => {
+    $(id).oninput = () => {
+      autoFillRemainingRatio(id);
+      counts();
+      invalidate(3);
+    };
+  });
+
+  $('n').oninput = () => {
+    counts();
+    invalidate(3);
+  };
+
+  $('perStudent').onchange = () => {
+    items.forEach(x => { x.s = []; delete x._regenDone; });
+    counts();
+    invalidate(3);
+    render();
+  };
+
+  $('school').onchange = () => {
+    reset(true);
+    showStage(0);
+    verifyStandardsWithAI(true);
+  };
+
+  $('cluster').onchange = () => {
+    reset(true);
+    showStage(0);
+    verifyStandardsWithAI(true);
+  };
+
+  $('subject').onfocus = () => {
+    renderSubjectMenu('');
+    $('subjectMenu').hidden = false;
+  };
+
+  $('subject').oninput = () => {
+    renderSubjectMenu($('subject').value);
+    $('subjectMenu').hidden = false;
+  };
+
+  $('subject').onchange = () => {
+    reset(false);
+    verifyStandardsWithAI(true);
+  };
+
+  $('subjectToggle').onclick = e => {
+    e.stopPropagation();
+    const menu = $('subjectMenu');
+    if (menu.hidden) {
+      renderSubjectMenu('');
+      menu.hidden = false;
+      $('subject').focus();
+    } else {
+      menu.hidden = true;
+    }
+  };
+
+  document.addEventListener('click', e => {
+    if (!$('subjectComboWrap')?.contains(e.target)) {
+      if ($('subjectMenu')) $('subjectMenu').hidden = true;
+    }
+  });
+
+  $('step1').onclick = async () => {
+    if (!counts()) {
+      await showAlert('학생 수(1~1000명)와 상·중·하 비율 합계(100%)를 확인하세요.');
+      return;
+    }
+    if (!$('subject').value.trim()) {
+      await showAlert('과목명을 입력하거나 선택하세요.');
+      return;
+    }
+    showStage(1, true);
+    verifyStandardsWithAI(true);
+  };
+
+  /* STEP 02 Events */
+  $('filter').oninput = () => render();
+
+  $('aiVerifyBtn').onclick = () => verifyStandardsWithAI(false);
+
+  $('add').onclick = async () => {
+    const rawLines = $('custom').value.split('\n').map(l => l.trim()).filter(Boolean);
+    if (!rawLines.length) {
+      await showAlert('추가할 성취기준을 한 줄 이상 입력하세요.');
+      return;
+    }
+    const existing = new Set(items.map(x => x.t));
+    let added = 0;
+    rawLines.forEach(line => {
+      if (!existing.has(line)) {
+        items.push({ t: line, area: '직접 등록', custom: true, on: true, act: '', s: [] });
+        existing.add(line);
+        added++;
+      }
+    });
+    $('custom').value = '';
+    if (added > 0) {
+      saveCriteria();
+      invalidate(1);
+      render();
+    }
+  };
+
+  $('clear').onclick = () => removeCustom(null);
+
+  $('template').onclick = () => {
+    const sampleRows = [
+      ['성취기준 코드', '성취기준 내용'],
+      ['12정01-01', '유무선 네트워크의 특성을 이해하고, 시스템 간 공유·협력·소통을 위한 네트워크를 구성한다.'],
+      ['12정02-01', '디지털 데이터 압축의 개념과 필요성을 이해하고 효율성을 분석·평가한다.'],
+      ['12정03-01', '복잡한 문제를 해결 가능한 작은 문제로 분해하고 모델링한다.'],
+      ['12정04-02', '기계학습의 개념을 이해하고 지도학습과 비지도학습을 비교·분석한다.'],
+      ['12정05-02', '보호할 정보와 공유할 정보를 구분하고 올바른 정보 보호를 실천한다.']
+    ];
+    const blob = buildXlsxBlob(sampleRows, '성취기준양식');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '성취기준_업로드_양식.xlsx';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  $('import').onclick = () => $('txtfile').click();
+
+  $('txtfile').onchange = async e => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const buf = await file.arrayBuffer();
+      const sheetData = await parseXlsxRows(buf);
+      const loaded = readStandardsFromRows(sheetData);
+      items = loaded.map(t => ({ t, area: '엑셀 등록', custom: true, on: false, act: '', s: [] }));
+      saveCriteria();
+      invalidate(1);
+      render();
+      $('importStatus').textContent = `엑셀 성취기준 ${loaded.length}개 등록 완료`;
+    } catch (err) {
+      $('importStatus').textContent = '업로드 실패: ' + err.message;
+      await showAlert('엑셀 업로드 오류:\n' + err.message);
+    }
+  };
+
+  $('step2').onclick = async () => {
+    if (!items.some(x => x.on)) {
+      await showAlert('성취기준을 하나 이상 선택하세요.');
+      return;
+    }
+    showStage(2, true);
+  };
+
+  /* STEP 03 Events */
+  $('fillActivities').onclick = () => {
+    items.filter(x => x.on).forEach((x, idx) => {
+      if (!x.act.trim()) {
+        const recs = recommendations(x);
+        x.act = (recs[3 + (idx % 3)] || recs[0])?.text || '';
+      }
+    });
+    render();
+  };
+
+  $('make').onclick = () => generateAI();
+
+  /* STEP 04 Events */
+  $('regenAll').onclick = () => regenerateAllAI();
+
+  $('combine').onclick = async () => {
+    const ok = await combineStatements(true);
+    if (ok) showStage(4, true);
+  };
+
+  /* STEP 05 Events */
+  $('reDiversify').onclick = async () => {
+    if (!rows.length) {
+      await showAlert('먼저 학생별 세특을 조합하세요.');
+      return;
+    }
+    const maxB = limit();
+    const used = new Set();
+    rows.forEach((row, r) => {
+      const sents = String(row.text || '').split(/(?<=\.)\s+/).filter(Boolean);
+      const varied = sents.map((s, j) => diversifySentence(s, r + 3, j, used));
+      row.text = trimToByteLimit(varied.join(' '), maxB);
+      row.refined = false;
+      row.spellChecked = false;
+    });
+    finishStepState.diversified = true;
+    finishStepState.refined = false;
+    finishStepState.spellChecked = false;
+    updateFinishFlowUI();
+    renderRows();
+    aiStatus('① 표현 재변형 완료 · 다음으로 ② AI 문장 다듬기를 진행하세요.');
+    setTimeout(() => { if (!aiBusy) $('aiProgress').textContent = ''; }, 3500);
+  };
+
+  $('refineAI').onclick = async () => {
+    if (!rows.length) {
+      await showAlert('먼저 학생별 세특을 조합하세요.');
+      return;
+    }
+    if ($('aiMode').value !== 'ai' || !$('aiKey').value.trim()) {
+      await showAlert('AI 문장 다듬기를 사용하려면 설정(⚙)에서 Gemini API 키를 입력하고 "Gemini AI" 모드를 선택하세요.');
+      openModal($('uiDialog'));
+      return;
+    }
+    if (!rows.some(r => !r.refined)) {
+      if (!(await showConfirm('모든 학생의 AI 문장 다듬기가 이미 완료되었습니다. 처음부터 다시 다듬을까요?'))) return;
+      rows.forEach(r => { r.refined = false; });
+    }
+
+    const maxB = limit();
+    const subj = $('subject').value.trim();
+
+    await aiLock(async () => {
+      const batchSize = 5;
+      while (true) {
+        const pendingIdx = rows.map((r, i) => (!r.refined ? i : -1)).filter(i => i >= 0);
+        if (!pendingIdx.length) break;
+        try {
+          for (let start = 0; start < pendingIdx.length; start += batchSize) {
+            const idxs = pendingIdx.slice(start, start + batchSize);
+            const doneNow = rows.filter(r => r.refined).length;
+            aiStatus(`② AI 문장 다듬기 진행 중 (${Math.min(rows.length, doneNow + idxs.length)}/${rows.length}명)`);
+            const payload = idxs.map(i => ({ rank: rows[i].rank, text: stripStdCodes(rows[i].text) }));
+            const prompt = `당신은 2026학년도 학교생활기록부 교과세특 윤문 전문가다.
+아래 「${subj}」 교과 학생별 세특 초안을 자연스럽고 중복 없는 문장으로 다듬어라.
+[필수 규칙]
+1. 각 학생의 원래 활동 근거, 개념 적용, 수준(상/중/하)과 성장 맥락을 유지하면서 어색한 연결이나 반복 서술어를 자연스럽게 윤문하라.
+2. 맨 첫 문장은 절대 "더불어·아울러·또한·이와 함께·나아가" 등의 접속어로 시작하지 말 것.
+3. 성취기준 코드(예: [10한사1-01-01] 등)나 추상적 평가("우수함", "뛰어남", "탁월함", "적극적으로 참여함")와 기재 제한 항목(대회·수상·방과후·MOOC·소논문·창체)을 절대 포함하지 말 것.
+4. 나이스 기준 ${maxB}바이트 이내(가능하면 ${maxB - 60}~${maxB}바이트 수준 유지)의 명사형 종결(~함., ~보임.)로 작성하라.
+5. 입력과 동일한 순서의 JSON 배열만 반환하라: [{"rank":숫자,"text":"다듬은 세특"}]
+
+입력 데이터:
+${JSON.stringify(payload)}`;
+
+            const raw = await gemini(prompt, true);
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed) || parsed.length !== idxs.length) {
+              throw Error('AI 응답 개수가 요청한 학생 수와 일치하지 않습니다.');
+            }
+            idxs.forEach((rowIdx, k) => {
+              const txt = sanitizeFirstSentence(stripStdCodes(String(parsed[k]?.text || rows[rowIdx].text).replace(/\s+/g, ' ').trim()));
+              rows[rowIdx].text = trimToByteLimit(txt, maxB);
+              rows[rowIdx].refined = true;
+              rows[rowIdx].spellChecked = false;
+            });
+          }
+          finishStepState.refined = true;
+          finishStepState.spellChecked = false;
+          updateFinishFlowUI();
+          renderRows();
+          aiStatus('② AI 문장 다듬기 완료 · 다음으로 ③ 맞춤법 검사를 진행하세요.');
+          setTimeout(() => { if (!aiBusy) $('aiProgress').textContent = ''; }, 3500);
+          break;
+        } catch (e) {
+          renderRows();
+          const doneCount = rows.filter(r => r.refined).length;
+          const remainCount = rows.length - doneCount;
+          if (doneCount === 0 && /HTTP 401|API key not valid/i.test(e.message || '')) throw e;
+          aiStatus(`AI 문장 다듬기 일시 중단 (${doneCount}/${rows.length}명 완료)`);
+          const guide = doneCount > 0
+            ? `일시적인 응답 지연으로 AI 문장 다듬기가 잠시 중단되었습니다.\n(현재 ${doneCount}/${rows.length}명 완료 · 남은 ${remainCount}명)\n\n아래 [이어서 진행하기]를 누르면 완료된 학생 이후부터 바로 계속 진행합니다.`
+            : `일시적인 응답 지연으로 AI 문장 다듬기가 잠시 중단되었습니다.\n\n아래 [이어서 진행하기]를 눌러 다시 시도하세요.`;
+          const resume = await showResumeConfirm(guide);
+          if (!resume) return;
+        }
+      }
+    });
+  };
+
+  $('spellCheck').onclick = async () => {
+    if (!rows.length) {
+      await showAlert('먼저 학생별 세특을 조합하세요.');
+      return;
+    }
+    const maxB = limit();
+    if ($('aiMode').value !== 'ai' || !$('aiKey').value.trim()) {
+      let fixed = 0;
+      rows.forEach(r => {
+        const next = trimToByteLimit(offlineSpellFix(r.text), maxB);
+        if (next !== r.text) fixed++;
+        r.text = next;
+        r.spellChecked = true;
+      });
+      finishStepState.spellChecked = true;
+      updateFinishFlowUI();
+      renderRows();
+      await showAlert(`오프라인 맞춤법·띄어쓰기 검사를 완료했습니다.\n(총 ${rows.length}명 중 ${fixed}명 자동 보정)`);
+      return;
+    }
+
+    if (!rows.some(r => !r.spellChecked)) {
+      if (!(await showConfirm('모든 학생의 맞춤법 검사가 이미 완료되었습니다. 처음부터 다시 검사할까요?'))) return;
+      rows.forEach(r => { r.spellChecked = false; });
+    }
+
+    let changedCount = 0;
+    await aiLock(async () => {
+      const batchSize = 5;
+      while (true) {
+        const pendingIdx = rows.map((r, i) => (!r.spellChecked ? i : -1)).filter(i => i >= 0);
+        if (!pendingIdx.length) break;
+        try {
+          for (let start = 0; start < pendingIdx.length; start += batchSize) {
+            const idxs = pendingIdx.slice(start, start + batchSize);
+            const doneNow = rows.filter(r => r.spellChecked).length;
+            aiStatus(`③ 전체 맞춤법 검사 진행 중 (${Math.min(rows.length, doneNow + idxs.length)}/${rows.length}명)`);
+            const payload = idxs.map(i => ({ rank: rows[i].rank, text: stripStdCodes(rows[i].text) }));
+            const prompt = `당신은 대한민국 국립국어원 어문 규범(한글 맞춤법·띄어쓰기·문장부호) 교정 전문가다.
+아래 학생별 교과세특의 내용과 분량(나이스 ${maxB}바이트 이내), 명사형 종결(~함., ~보임.)은 그대로 유지하면서 오탈자, 띄어쓰기, 조사 호응, 문장부호 오류만 정확히 교정하라.
+맨 첫 문장에 "더불어·아울러·또한" 등 선두 접속어나 [10한사1-01-01] 같은 성취기준 코드가 있다면 제거하라.
+입력과 동일한 순서의 JSON 배열만 반환하라: [{"rank":숫자,"text":"교정된 세특"}]
+
+입력 데이터:
+${JSON.stringify(payload)}`;
+
+            const raw = await gemini(prompt, true);
+            const parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed) || parsed.length !== idxs.length) {
+              throw Error('AI 맞춤법 검사 응답 개수가 일치하지 않습니다.');
+            }
+            idxs.forEach((rowIdx, k) => {
+              const next = trimToByteLimit(offlineSpellFix(parsed[k]?.text || rows[rowIdx].text), maxB);
+              if (next !== rows[rowIdx].text) changedCount++;
+              rows[rowIdx].text = next;
+              rows[rowIdx].spellChecked = true;
+            });
+          }
+          finishStepState.spellChecked = true;
+          updateFinishFlowUI();
+          renderRows();
+          aiStatus('③ 맞춤법 검사 완료 · ④ 엑셀 다운로드를 진행하세요.');
+          setTimeout(() => { if (!aiBusy) $('aiProgress').textContent = ''; }, 3500);
+          await showAlert(`전체 맞춤법 검사를 완료했습니다.\n(총 ${rows.length}명 검사 · ${changedCount}명 교정 반영)`);
+          break;
+        } catch (e) {
+          renderRows();
+          const doneCount = rows.filter(r => r.spellChecked).length;
+          const remainCount = rows.length - doneCount;
+          if (doneCount === 0 && /HTTP 401|API key not valid/i.test(e.message || '')) throw e;
+          aiStatus(`맞춤법 검사 일시 중단 (${doneCount}/${rows.length}명 완료)`);
+          const guide = doneCount > 0
+            ? `일시적인 응답 지연으로 맞춤법 검사가 잠시 중단되었습니다.\n(현재 ${doneCount}/${rows.length}명 완료 · 남은 ${remainCount}명)\n\n아래 [이어서 진행하기]를 누르면 완료된 학생 이후부터 바로 계속 진행합니다.`
+            : `일시적인 응답 지연으로 맞춤법 검사가 잠시 중단되었습니다.\n\n아래 [이어서 진행하기]를 눌러 다시 시도하세요.`;
+          const resume = await showResumeConfirm(guide);
+          if (!resume) return;
+        }
+      }
+    });
+  };
+
+  $('xlsxExport').onclick = async () => {
+    if (!rows.length) {
+      await showAlert('다운로드할 학생별 세특이 없습니다.');
+      return;
+    }
+    const overCnt = rows.filter(r => bytes(r.text) > 1500).length;
+    const warnCnt = rows.filter(r => {
+      const l = lintSetuk(r.text);
+      return l.bans.length > 0 || l.vagues.length > 0;
+    }).length;
+    if (overCnt > 0 || warnCnt > 0) {
+      const ok = await showConfirm(`1500바이트 초과 ${overCnt}명, 기재요령 점검 주의 ${warnCnt}명이 있습니다.\n그래도 엑셀 파일로 다운로드할까요?`);
+      if (!ok) return;
+    }
+
+    const cols = activeCriteria.length
+      ? activeCriteria
+      : items.filter(x => x.on).map(x => ({ t: x.t, short: shortCriterionCode(x.t) }));
+    const header = ['순위', ...cols.map(c => c.short), '교과세특', '글자수', '바이트'];
+    const dataRows = rows.map(r => {
+      const mat = Array.isArray(r.matrix) ? r.matrix : Array(cols.length).fill('');
+      return [
+        r.rank,
+        ...cols.map((_, i) => mat[i] || ''),
+        r.text,
+        len(r.text),
+        bytes(r.text)
+      ];
+    });
+    const blob = buildXlsxBlob([header, ...dataRows], '교과세특');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const subj = ($('subject').value.trim() || '교과').replace(/[\\/:*?"<>|]/g, '_');
+    a.download = `교과세특_${subj}_${rows.length}명.xlsx`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  /* Save / Load / Project JSON */
+  function exportProjectData() {
+    return {
+      version: 'autosp_v1_20261216_1017',
+      fields: Object.fromEntries(fields.map(k => [k, $(k).value])),
+      items,
+      rows,
+      activeCriteria,
+      stage
+    };
+  }
+
+  function applyProjectData(data) {
+    if (!data || !Array.isArray(data.items)) throw Error('올바른 작업 파일 형식이 아닙니다.');
+    if (Array.isArray(data.fields)) {
+      fields.forEach((k, i) => { if (data.fields[i] !== undefined) $(k).value = data.fields[i]; });
+    } else if (data.fields && typeof data.fields === 'object') {
+      fields.forEach(k => { if (data.fields[k] !== undefined) $(k).value = data.fields[k]; });
+    }
+    subjectOptions(false);
+    items = data.items;
+    rows = Array.isArray(data.rows) ? data.rows : [];
+    activeCriteria = Array.isArray(data.activeCriteria) ? data.activeCriteria : [];
+    counts();
+    render();
+    renderRows();
+    updateFinishFlowUI();
+    showStage(Number.isInteger(data.stage) ? data.stage : (rows.length ? 4 : 1), true);
+  }
+
+  $('save').onclick = async () => {
+    try {
+      localStorage.setItem('setuk-v1', JSON.stringify(exportProjectData()));
+      await showAlert('현재 작업을 브라우저에 저장했습니다.');
+    } catch (e) {
+      await showAlert('브라우저 저장 실패: ' + e.message);
+    }
+  };
+
+  $('load').onclick = async () => {
+    try {
+      const raw = localStorage.getItem('setuk-v1');
+      if (!raw) {
+        await showAlert('브라우저에 저장된 작업이 없습니다.');
+        return;
+      }
+      applyProjectData(JSON.parse(raw));
+      await showAlert('저장된 작업을 불러왔습니다.');
+    } catch (e) {
+      await showAlert('불러오기 실패: ' + e.message);
+    }
+  };
+
+  $('projectSave').onclick = () => {
+    const blob = new Blob([JSON.stringify(exportProjectData(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    const subj = ($('subject').value.trim() || '교과').replace(/[\\/:*?"<>|]/g, '_');
+    a.download = `세특작업_${subj}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+
+  $('projectOpen').onclick = () => $('projectFile').click();
+
+  $('projectFile').onchange = async e => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      applyProjectData(JSON.parse(text));
+      await showAlert('작업 파일을 불러왔습니다.');
+    } catch (err) {
+      await showAlert('작업 파일 불러오기 실패: ' + err.message);
+    }
+  };
+
+  /* AI & UI Settings Dialog Events */
+  const themes = {
+    white:  { '--bg':'#f1f5f9','--panel':'#ffffff','--panel-sub':'#f8fafc','--ink':'#17263d','--muted':'#52657b','--line':'#cbd5e1','--accent':'#1764a0','--accent-hover':'#124e7d','--accent-soft':'#e0effa','--heading':'#164e83','--field':'#ffffff','--warn-bg':'#fffbeb' },
+    black:  { '--bg':'#0f172a','--panel':'#1e293b','--panel-sub':'#0f172a','--ink':'#f1f5f9','--muted':'#94a3b8','--line':'#334155','--accent':'#38bdf8','--accent-hover':'#0ea5e9','--accent-soft':'#1e3a5f','--heading':'#7dd3fc','--field':'#0f172a','--warn-bg':'#422006' },
+    blue:   { '--bg':'#eff6ff','--panel':'#ffffff','--panel-sub':'#f0f7ff','--ink':'#1e293b','--muted':'#475569','--line':'#bfdbfe','--accent':'#2563eb','--accent-hover':'#1d4ed8','--accent-soft':'#dbeafe','--heading':'#1e40af','--field':'#ffffff','--warn-bg':'#fffbeb' },
+    green:  { '--bg':'#f0fdf4','--panel':'#ffffff','--panel-sub':'#f2fbf5','--ink':'#14532d','--muted':'#4b5563','--line':'#bbf7d0','--accent':'#15803d','--accent-hover':'#166534','--accent-soft':'#dcfce7','--heading':'#166534','--field':'#ffffff','--warn-bg':'#fffbeb' },
+    purple: { '--bg':'#f5f3ff','--panel':'#ffffff','--panel-sub':'#faf5ff','--ink':'#2e1065','--muted':'#5b5575','--line':'#ddd6fe','--accent':'#6d28d9','--accent-hover':'#5b21b6','--accent-soft':'#ede9fe','--heading':'#5b21b6','--field':'#ffffff','--warn-bg':'#fffbeb' }
+  };
+
+  function applyUI() {
+    const root = document.documentElement.style;
+    const t = themes[$('uiTheme').value] || themes.white;
+    Object.entries(t).forEach(([k, v]) => root.setProperty(k, v));
+    root.setProperty('--fs', $('uiFont').value + 'px');
+    root.setProperty('--mw', $('uiWidth').value);
+    const dens = $('uiDensity').value;
+    root.setProperty('--pad', dens === 'compact' ? '18px' : dens === 'relaxed' ? '32px' : '26px');
+    root.setProperty('--gap', dens === 'compact' ? '10px' : dens === 'relaxed' ? '20px' : '14px');
+    const cols = $('uiCols').value;
+    root.setProperty('--cols', cols === 'auto' ? 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))' : `repeat(${cols}, minmax(0, 1fr))`);
+    root.setProperty('--ta', $('uiHeight').value + 'px');
+    $('uiHeightLabel').textContent = $('uiHeight').value + 'px';
+    try {
+      localStorage.setItem('setuk-ui', JSON.stringify({
+        theme: $('uiTheme').value,
+        font: $('uiFont').value,
+        width: $('uiWidth').value,
+        density: $('uiDensity').value,
+        cols: $('uiCols').value,
+        height: $('uiHeight').value
+      }));
+    } catch (e) {}
+  }
+
+  function loadUI() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('setuk-ui'));
+      if (saved) {
+        if (saved.theme) $('uiTheme').value = saved.theme;
+        if (saved.font) $('uiFont').value = saved.font;
+        if (saved.width) $('uiWidth').value = saved.width;
+        if (saved.density) $('uiDensity').value = saved.density;
+        if (saved.cols) $('uiCols').value = saved.cols;
+        if (saved.height) $('uiHeight').value = saved.height;
+      }
+    } catch (e) {}
+    applyUI();
+  }
+
+  ['uiTheme', 'uiFont', 'uiWidth', 'uiDensity', 'uiCols', 'uiHeight'].forEach(id => {
+    $(id).oninput = applyUI;
+    $(id).onchange = applyUI;
+  });
+
+  $('uiReset').onclick = () => {
+    $('uiTheme').value = 'white';
+    $('uiFont').value = '16';
+    $('uiWidth').value = '1120px';
+    $('uiDensity').value = 'normal';
+    $('uiCols').value = 'auto';
+    $('uiHeight').value = '150';
+    applyUI();
+  };
+
+  $('settingsGear').onclick = () => openModal($('uiDialog'));
+  $('modeBadge').onclick = () => openModal($('uiDialog'));
+  $('uiClose').onclick = () => closeModal($('uiDialog'));
+  $('uiDone').onclick = () => {
+    updateModeBadge();
+    closeModal($('uiDialog'));
+  };
+
+  $('aiMode').onchange = updateModeBadge;
+  $('aiKey').oninput = updateModeBadge;
+  $('aiModel').oninput = updateModeBadge;
+
+  $('aiPick').onchange = () => {
+    if ($('aiPick').value) {
+      $('aiModel').value = $('aiPick').value;
+      updateModeBadge();
+    }
+  };
+
+  $('aiForget').onclick = () => {
+    $('aiKey').value = '';
+    $('welcomeApiKey').value = '';
+    aiStatus('API 키를 지웠습니다.');
+  };
+
+  $('aiList').onclick = () => aiLock(() => listModels());
+
+  $('aiTest').onclick = () => aiLock(async () => {
+    aiStatus('연결 테스트 중…');
+    const res = await gemini('Reply only with OK.', false);
+    aiStatus('연결 성공 (' + $('aiModel').value.trim() + '): ' + res.trim().slice(0, 30));
+    await showAlert('Gemini API 연결에 성공했습니다!\n사용 모델: ' + $('aiModel').value.trim());
+  });
+
+  /* Welcome Modal & App Initialization */
+  $('welcomeConfirm').onclick = () => {
+    const key = $('welcomeApiKey').value.replace(/[\s'"]+/g, '');
+    if (key) {
+      $('aiKey').value = key;
+      $('aiMode').value = 'ai';
+    }
+    updateModeBadge();
+    closeModal($('welcomeDialog'));
+    if (key) verifyStandardsWithAI(true);
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadUI();
+    reset(false);
+    counts();
+    updateFinishFlowUI();
+    updateModeBadge();
+    showStage(0);
+    openModal($('welcomeDialog'));
+  });
+})();
+</script>
+</body>
+</html>
