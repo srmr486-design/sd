@@ -1763,6 +1763,30 @@ dialog[open] {
     });
   }
 
+  function showResumeConfirm(msg, okLabel = '이어서 진행하기', cancelLabel = '중단') {
+    return new Promise(resolve => {
+      const dlg = $('msgDialog');
+      $('msgText').textContent = msg;
+      $('msgCancel').hidden = false;
+      $('msgOk').textContent = okLabel;
+      $('msgCancel').textContent = cancelLabel;
+      const cleanup = val => {
+        $('msgOk').onclick = null;
+        $('msgCancel').onclick = null;
+        dlg.oncancel = null;
+        closeModal(dlg);
+        resolve(val);
+      };
+      $('msgOk').onclick = () => cleanup(true);
+      $('msgCancel').onclick = () => cleanup(false);
+      dlg.oncancel = e => {
+        e.preventDefault();
+        cleanup(false);
+      };
+      openModal(dlg);
+    });
+  }
+
   /* Curriculum Standards Database & Subject Helpers */
   const standardsDB = {
     '중학교': {
