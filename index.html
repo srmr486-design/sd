@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>교과세특 자동 작성 도구 v26.0</title>
+<title>교과세특 자동 작성 도구</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -794,8 +794,24 @@ tr:last-child td {
 }
 
 td textarea {
+  height: 96px;
   min-height: 92px;
-  overflow-y: hidden;
+  overflow-y: auto;
+  resize: vertical;
+  scrollbar-width: thin;
+}
+
+td textarea::-webkit-scrollbar {
+  width: 6px;
+}
+
+td textarea::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 999px;
+}
+
+td textarea::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
 }
 
 .byteCell {
@@ -3176,25 +3192,16 @@ dialog[open] {
       lintRow.className = 'lintBox';
       const c = node('td', '', tr);
       c.className = 'byteCell';
-      function autoGrow() {
-        t.style.height = 'auto';
-        t.style.height = Math.max(92, t.scrollHeight + 4) + 'px';
-      }
       function update() {
         c.textContent = `${len(x.text)}자 / ${bytes(x.text)}B`;
         c.className = 'byteCell' + (bytes(x.text) > 1500 ? ' warn' : '');
         renderLintBadges(lintRow, x.text);
-        autoGrow();
       }
       t.oninput = () => { x.text = t.value; update(); summary(); };
       update();
     });
     summary();
     requestAnimationFrame(() => {
-      b.querySelectorAll('textarea').forEach(ta => {
-        ta.style.height = 'auto';
-        ta.style.height = Math.max(92, ta.scrollHeight + 4) + 'px';
-      });
       syncTableTopScroll();
     });
   }
